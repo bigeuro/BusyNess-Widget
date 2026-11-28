@@ -835,8 +835,11 @@ function rawSummary(place) {
     `popularTimesLivePercent: ${it.popularTimesLivePercent}`,
     `popularTimesHistogram days: ${Object.keys(hist).join(", ") || "(none)"}`,
   )
-  const today = hist[DAY_KEYS[new Date().getDay()]]
-  if (today) lines.push(`today: ${today.map(e => `${e.hour}:${e.occupancyPercent}`).join(" ")}`)
+  // Every day Apify returned, as hour:percent, so it can be compared with Google's chart.
+  lines.push(`today is ${DAY_KEYS[new Date().getDay()]} · local hour ${new Date().getHours()}`)
+  for (const [day, arr] of Object.entries(hist)) {
+    if (Array.isArray(arr)) lines.push(`${day}: ${arr.map(e => `${e.hour}:${e.occupancyPercent}`).join(" ")}`)
+  }
   return lines.join("\n")
 }
 
