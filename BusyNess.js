@@ -34,6 +34,7 @@ const DEFAULTS = {
   costPerRun: 0.006,
   liveMaxAgeMinutes: 90, // after this, "LIVE" falls back to the typical value
   retryMinutes: 15,      // wait this long after a failed run
+  manualRefreshMinutes: 10, // tapping the time fetches again only after this long
 }
 
 const ACTOR = "compass~crawler-google-places"
@@ -862,11 +863,16 @@ function refreshUrl() {
   return `scriptable:///run/${encodeURIComponent(Script.name())}?refresh=1${p ? "&param=" + encodeURIComponent(p) : ""}`
 }
 
-// Fetch fresh data (unless it's under 2 minutes old), show it, then go back to the Home Screen.
+// Fetch fresh data, show it, then go back to the Home Screen. If the last
+// update was under manualRefreshMinutes ago, show what we have instead.
 async function quickRefresh(place, label) {
   const c = place ? readJSON(cacheName(place), null) : null
-  const recent = c && c.fetchedAt && Date.now() - c.fetchedAt < 2 * 60000
-  const res = await loadData(place, !recent, 60)
+  const ageMin = c && c.fetchedAt ? (Date.now() - c.fetchedAt) / 60000 : Infinity
+  const wait = Math.ceil(CONFIG.manualRefreshMinutes - ageMin)
+  if (wait > 0) {
+    await info("Already up to date", `Updated ${Math.max(0, Math.floor(ageMin))} min ago. You can refresh again in ${wait} min.`)
+  }
+  const res = await loadData(place, wait <= 0, 60)
   await buildWidget(place, res, "medium", label || null).presentMedium()
   if (typeof App !== "undefined" && App.close) App.close()
 }
