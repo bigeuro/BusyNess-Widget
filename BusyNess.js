@@ -18,7 +18,7 @@
 // includes $5 of usage a month, and the script caps itself below that.
 // ─────────────────────────────────────────────────────────────
 
-const VERSION = "1.0.0"
+const VERSION = "1.1.0"
 const REPO = "bigeuro/BusyNess-Widget"
 const RAW_URL = `https://raw.githubusercontent.com/${REPO}/main/BusyNess.js`
 const REPO_URL = `https://github.com/${REPO}`
@@ -503,8 +503,9 @@ function buildChartWidget(w, place, cache, error, label, family) {
   }
   const st = currentStatus(cache, new Date())
   const offline = error && error !== "Loading…"
-  const tag = `● ${st.isLive ? "LIVE" : "TYPICAL"} · ${fmtTime(cache.fetchedAt)}${offline ? " · offline" : ""}`
-  rightText(right, tag, Font.semiboldSystemFont(10), st.isLive ? CORAL : GRAY)
+  const tag = `● ${st.isLive ? "LIVE" : "TYPICAL"} · ${fmtTime(cache.fetchedAt)}${offline ? " · offline" : ""} ↻`
+  const tagText = rightText(right, tag, Font.semiboldSystemFont(10), st.isLive ? CORAL : GRAY)
+  tagText.url = refreshUrl() // tap the time to fetch fresh data
   rightText(right, st.label, Font.boldSystemFont(14), st.color)
 
   w.addSpacer() // push the chart to the bottom margin
@@ -769,7 +770,8 @@ async function widgetHelp() {
     "   • When Interacting: Open URL (opens Google Maps)\n" +
     "   • Parameter: leave blank for your current place, or type a saved place's name.\n" +
     "     Add \" | Label\" for a short title, e.g. \"Planet Fitness | PF\".\n\n" +
-    "The widget refreshes about every 15 minutes and fetches fresh data at most once per refresh interval.")
+    "The widget refreshes about every 15 minutes and fetches fresh data at most once per refresh interval.\n\n" +
+    "On the medium widget, tap the time (↻) to fetch fresh data right away.")
 }
 
 async function checkUpdates() {
@@ -832,9 +834,25 @@ async function preview(place, force, family) {
   }
 }
 
+// Tapping the time on a medium widget runs this script with ?refresh=1.
+const QUERY = args.queryParameters || {}
+function refreshUrl() {
+  const p = args.widgetParameter || ""
+  return `scriptable:///run/${encodeURIComponent(Script.name())}?refresh=1${p ? "&param=" + encodeURIComponent(p) : ""}`
+}
+
+// Fetch fresh data (unless it's under 2 minutes old), show it, then go back to the Home Screen.
+async function quickRefresh(place, label) {
+  const c = place ? readJSON(cacheName(place), null) : null
+  const recent = c && c.fetchedAt && Date.now() - c.fetchedAt < 2 * 60000
+  const res = await loadData(place, !recent, 60)
+  await buildWidget(place, res, "medium", label || null).presentMedium()
+  if (typeof App !== "undefined" && App.close) App.close()
+}
+
 async function main() {
   // Widget Parameter: "Place" or "Place | Short label"
-  const [param, label] = (args.widgetParameter || "").split("|").map(x => x.trim())
+  const [param, label] = (args.widgetParameter || QUERY.param || "").split("|").map(x => x.trim())
 
   if (config.runsInWidget) {
     const place = resolvePlace(param)
@@ -845,6 +863,7 @@ async function main() {
   }
 
   let place = resolvePlace(param)
+  if (QUERY.refresh && place && hasKey()) { await quickRefresh(place, label); Script.complete(); return }
   if (!hasKey()) await onboarding()
   if (hasKey() && !place) {
     place = await choosePlace(null)

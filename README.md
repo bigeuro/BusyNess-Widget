@@ -11,6 +11,7 @@ It's a single [Scriptable](https://scriptable.app) script, free and open source.
 - **Status color:** red when it's more than 10 points busier than usual, green when it's more than 10 points quieter.
 - **Above 100%:** shown as **+XX%**, how far past the place's usual peak it is.
 - **Tap:** opens the place in Google Maps.
+- **Tap the time (↻) on the medium widget:** fetches fresh data right away, shows it, then returns to your Home Screen. If the data is under 2 minutes old, it shows what it has instead of starting a new run.
 - **No live reading:** Google sometimes leaves it out, mostly at quiet times. The widget then shows the typical level for this hour and tags it TYPICAL.
 - **Offline:** keeps showing the last data it got and marks it "offline".
 
