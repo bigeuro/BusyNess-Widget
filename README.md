@@ -67,7 +67,7 @@ Run BusyNess in Scriptable at any time to:
 - **Refresh now + preview:** fetch fresh data and show the medium widget.
 - **Change place / Saved places:** search for a new place, switch between saved ones, or remove them.
 - **Apify token:** replace, test or remove your token, or run the guided setup again.
-- **Refresh & limits:** refresh interval, active hours, monthly cap, and a "nudge chart width" fix if the chart doesn't line up on your phone.
+- **Refresh & limits:** refresh interval, active hours and monthly cap.
 - **Check for updates:** downloads the latest version from this repo. Your token, places and settings are kept.
 - **Debug info:** shows the last result and any error, and copies it so you can paste it into an issue.
 
@@ -98,7 +98,7 @@ Between fetches, the widget redraws from saved data about every 15 minutes. That
 - Google doesn't offer an official API for Popular times. The data comes from Apify scraping public Google Maps pages, which may go against Google's Terms of Service. You use it with your own Apify account, at your own risk.
 - If Google changes its pages, the scraper can break until Apify fixes it.
 - Small or new places may have no Popular times on Google. The widget then says so.
-- Widget sizes are estimated from the screen width. If the chart doesn't line up with the text on your phone, use **Refresh & limits → Nudge chart width**.
+- Built for iPhone. On iPad, the layout works but isn't tuned.
 
 This project isn't affiliated with Google, Apify or Scriptable.
 

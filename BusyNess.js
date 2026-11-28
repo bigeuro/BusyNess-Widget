@@ -34,7 +34,6 @@ const DEFAULTS = {
   costPerRun: 0.006,
   liveMaxAgeMinutes: 90, // after this, "LIVE" falls back to the typical value
   retryMinutes: 15,      // wait this long after a failed run
-  widthAdjust: 0,        // nudge the chart width (points) if it doesn't line up
 }
 
 const ACTOR = "compass~crawler-google-places"
@@ -445,31 +444,35 @@ function rightText(stack, text, font, color) {
   return t
 }
 
-// Medium widget ≈ 89% of the screen width wide and 41.7% of it tall
-// (measured on an iPhone Home Screen). widthAdjust nudges the chart.
+// Apple's widget sizes in points, by portrait screen size: [small/medium height, medium width, large height].
+// Only the chart's shape comes from this table. The chart image then scales to
+// the widget's real width, so its edges always line up with the text.
+const WIDGET_SIZES = {
+  "440x956": [170, 364, 382], "430x932": [170, 364, 382], "428x926": [170, 364, 382],
+  "414x896": [169, 360, 379], "414x736": [159, 348, 357], "402x874": [158, 338, 354],
+  "393x852": [158, 338, 354], "390x844": [158, 338, 354], "375x812": [155, 329, 345],
+  "360x780": [155, 329, 345], "375x667": [148, 321, 324], "320x568": [141, 292, 311],
+}
 function widgetSize(family) {
   const s = Device.screenSize()
-  const sw = Math.min(s.width, s.height)
-  const w = Math.round(sw * 0.889) + (CONFIG.widthAdjust || 0)
-  const h = Math.round(sw * 0.4167)
-  return { w, h: family === "large" ? Math.round(h * 2.25) : h }
+  const sw = Math.round(Math.min(s.width, s.height)), sh = Math.round(Math.max(s.width, s.height))
+  const t = WIDGET_SIZES[`${sw}x${sh}`] || [Math.round(sw * 0.395), Math.round(sw * 0.846), Math.round(sw * 0.89)]
+  return { w: t[1], h: family === "large" ? t[2] : t[0] }
 }
 
-const PAD = 15       // widget padding; the chart uses this on the sides and bottom
-const HEAD_INSET = 5 // extra inset so the name and LIVE tag clear the rounded corners
+const PAD = 16 // Apple's standard widget margin, the same on all four sides
 
-// Name top-left, status top-right, full-width chart below.
+// Name top-left, status top-right, full-width chart along the bottom.
 function buildChartWidget(w, place, cache, error, label, family) {
   const size = widgetSize(family)
   const innerW = size.w - PAD * 2
-  const headerH = 34, gapH = 12
-  const chartH = Math.max(60, size.h - PAD * 2 - HEAD_INSET - headerH - gapH - 2)
+  const headerH = 30, gapH = 10
+  // A few points spare so the chart never gets squeezed narrower than the text.
+  const chartH = Math.max(60, size.h - PAD * 2 - headerH - gapH - 4)
   const primary = Color.dynamic(new Color("#1C1C1E"), Color.white())
   const head = w.addStack()
   head.layoutHorizontally()
   head.topAlignContent()
-  head.size = new Size(0, headerH) // width flexes to the widget's real edges
-  head.setPadding(HEAD_INSET, HEAD_INSET, 0, HEAD_INSET)
 
   const left = head.addStack()
   left.layoutVertically()
@@ -486,11 +489,12 @@ function buildChartWidget(w, place, cache, error, label, family) {
     t2.lineLimit = 1
     t2.minimumScaleFactor = 0.75
   }
-  head.addSpacer()
+  head.addSpacer(8)
 
+  // Each row has a leading spacer, so this column fills the rest of the
+  // width and its text sits on the right margin.
   const right = head.addStack()
   right.layoutVertically()
-  right.size = new Size(Math.round((innerW - HEAD_INSET * 2) * 0.55), 0)
 
   if (!cache) {
     rightText(right, error || "No data yet", Font.mediumSystemFont(12), GRAY)
@@ -503,9 +507,9 @@ function buildChartWidget(w, place, cache, error, label, family) {
   rightText(right, tag, Font.semiboldSystemFont(10), st.isLive ? CORAL : GRAY)
   rightText(right, st.label, Font.boldSystemFont(14), st.color)
 
-  w.addSpacer() // push the chart to the bottom edge
+  w.addSpacer() // push the chart to the bottom margin
   const img = w.addImage(drawChart(st, innerW, chartH, true))
-  img.imageSize = new Size(innerW, chartH)
+  img.resizable = true // scale to the widget's real inner width
   img.centerAlignImage()
 }
 
@@ -707,7 +711,6 @@ async function limitsMenu() {
     a.addAction("Refresh interval")
     a.addAction("Active hours")
     a.addAction("Monthly cap")
-    a.addAction("Nudge chart width")
     a.addAction("Reset to defaults")
     a.addCancelAction("Back")
     const i = await a.presentSheet()
@@ -746,18 +749,7 @@ async function limitsMenu() {
         const v = parseInt(p.textFieldValue(0))
         if (v > 0) s.prefs.monthlyLimit = v
       }
-    } else if (i === 3) {
-      const p = new Alert()
-      p.title = "Nudge chart width"
-      p.message = "If the chart doesn't line up with the text above it, add or remove a few points (e.g. -6 or 4). 0 is the default."
-      p.addTextField("Points", String(CONFIG.widthAdjust || 0))
-      p.addAction("Save")
-      p.addCancelAction("Cancel")
-      if ((await p.present()) === 0) {
-        const v = parseInt(p.textFieldValue(0))
-        if (!isNaN(v) && Math.abs(v) <= 60) s.prefs.widthAdjust = v
-      }
-    } else if (i === 4) s.prefs = {}
+    } else if (i === 3) s.prefs = {}
     saveSettings(s)
     loadConfig()
   }
