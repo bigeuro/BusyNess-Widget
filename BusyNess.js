@@ -18,7 +18,7 @@
 // includes $5 of usage a month, and the script caps itself below that.
 // ─────────────────────────────────────────────────────────────
 
-const VERSION = "1.1.2"
+const VERSION = "0.1.3" // beta until 1.0.0; see CHANGELOG.md
 const REPO = "bigeuro/BusyNess-Widget"
 const RAW_URL = `https://raw.githubusercontent.com/${REPO}/main/BusyNess.js`
 const REPO_URL = `https://github.com/${REPO}`
@@ -797,7 +797,7 @@ async function checkUpdates() {
     if (req.response && req.response.statusCode !== 200) throw new Error(`GitHub returned ${req.response.statusCode}`)
   }
   catch (e) { await info("Couldn't check", String(e.message || e)); return }
-  const m = code.match(/const VERSION = "([\d.]+)"/)
+  const m = code.match(/const VERSION = "([\d.]+)"/) // the version in the download
   if (!code.includes(`const REPO = "${REPO}"`) || !code.includes("async function main()")) {
     await info("Couldn't check", "The download didn't look like BusyNess, so nothing was changed.")
     return
@@ -815,7 +815,7 @@ async function checkUpdates() {
 }
 
 function rawSummary(place) {
-  const lines = [`BusyNess ${VERSION} debug`]
+  const lines = [`BusyNess ${VERSION} beta debug`]
   if (!place) return lines.concat("No place chosen yet.").join("\n")
   lines.push(`Place: ${place.name || place.query} (${placeKey(place)})`)
   const raw = readJSON(`raw-${placeKey(place)}.json`, null)
@@ -904,7 +904,7 @@ async function main() {
   while (true) {
     const u = getUsage()
     const a = new Alert()
-    a.title = `BusyNess ${VERSION}`
+    a.title = `BusyNess ${VERSION} beta`
     a.message = `Showing: ${place ? place.name || place.query : "no place yet"}\n` +
       `Apify runs this month: ${u.count} / ${CONFIG.monthlyLimit} (≈ $${(u.count * CONFIG.costPerRun).toFixed(2)})`
     const items = [

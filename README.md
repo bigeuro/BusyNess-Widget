@@ -1,5 +1,7 @@
 # BusyNess Widget
 
+> **Beta (0.1.x).** It works, but expect rough edges and changes before 1.0. See the [changelog](CHANGELOG.md) for what's new, and please report problems in [Issues](https://github.com/bigeuro/BusyNess-Widget/issues).
+
 An iPhone Home Screen widget that shows how busy a place is **right now**, using Google Maps' *Popular times* and *Live* data. Use it for your gym, a coffee shop, a store or any place that has Popular times on Google.
 
 It's a single [Scriptable](https://scriptable.app) script, free and open source. Each person uses their own free [Apify](https://apify.com) account to fetch the data, so there's no server, no subscription and no shared API key.

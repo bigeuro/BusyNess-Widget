@@ -1,0 +1,35 @@
+# Changelog
+
+BusyNess Widget is in beta. Versions are 0.1.x until the first stable release, 1.0.0. Get the latest one with **Check for updates** in the app.
+
+> **Renumbered on 2026-11-27.** The first beta releases were numbered 1.0.0 to 1.1.2 by mistake. They're listed below under their beta numbers. If your copy says 1.x, **Check for updates** won't offer 0.1.3, because it only installs higher numbers. Reinstall once with the installer in the README. Your token, places and settings are kept.
+
+## 0.1.3 · 2026-11-27
+
+- **Fixed:** place search and refreshing failed with "Maximum cost per run is less than the allowed minimum of $0.50". Each Apify run is now capped at $0.50, the lowest cap Apify accepts. A normal run costs about $0.006.
+- **Changed:** renumbered as a beta (0.1.x). The app menu and README now say "beta".
+
+## 0.1.2 · 2026-11-27 (shipped as 1.1.1)
+
+- **Security:** each Apify run is capped at 3 minutes and a maximum cost. The actor's own default lets a stuck run go on for days.
+- **Security:** tapping the widget only ever opens a Google Maps link.
+- **Security:** a refresh link can only refresh a place your widgets already show. It can't start a new search.
+- **Security:** the clipboard is read only during guided setup, and the token is cleared from it afterward.
+- **Security:** the cache keeps only busyness numbers. Reviews, photos and other details from Google aren't saved.
+- **Security:** Check for updates and the installer check that the download is BusyNess before writing anything. The installer won't overwrite an existing script.
+- **Changed:** tapping the time fetches fresh data only once the last update is at least 10 minutes old. Before that, it tells you how long is left.
+- **Docs:** added a Security section to the README and a `SECURITY.md` with private reporting.
+
+## 0.1.1 · 2026-11-27 (shipped as 1.1.0)
+
+- **New:** tap the time (↻) on the medium widget to fetch fresh data right away. It shows the result, then returns to the Home Screen.
+
+## 0.1.0 · 2026-11-27 (shipped as 1.0.0)
+
+- First public release.
+- Guided setup: create a free Apify account, copy the API token, paste it. The token is checked and saved in the iOS Keychain.
+- Place search by name and area, or by pasting a Google Maps link. Up to 10 saved places, and a widget Parameter can show any of them.
+- Small and medium widgets: LIVE or TYPICAL status, today's hourly chart, red or green when busier or quieter than usual, +XX% when above the usual peak.
+- Medium widget fitted to Apple's widget sizes for each iPhone, with even margins on all sides.
+- Refresh and limits settings: refresh interval, active hours and a monthly run cap that stays inside Apify's free $5.
+- Check for updates, debug info, and an MIT license.
