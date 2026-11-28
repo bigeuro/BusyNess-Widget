@@ -104,7 +104,7 @@ Between fetches, the widget redraws from saved data about every 15 minutes. That
 
 - **Install only from this repo.** A changed copy of the script could read your Apify token. Scriptable's Keychain is shared by all your Scriptable scripts, so only run scripts you trust.
 - **Your token is never shown or copied.** It isn't in the debug info. The setup clears it from the clipboard after saving it.
-- **Every Apify run is capped** at 3 minutes and $0.05 (searches at $0.10). The widget also stops for the month at your monthly cap.
+- **Every Apify run is capped** at 3 minutes and $0.50, the lowest cost cap Apify allows. A normal run costs about $0.006. The widget also stops for the month at your monthly cap.
 - **Updates happen only when you tap Check for updates.** The script checks that the download is BusyNess before replacing itself, and keeps your token, places and settings.
 - **Tapping the time** can only refresh a place your widgets already show. A link from somewhere else can't start a new search.
 - **If your token leaks,** regenerate it in the [Apify Console](https://console.apify.com/settings/integrations) and add the new one under **Apify token → Replace token**.

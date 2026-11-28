@@ -18,7 +18,7 @@
 // includes $5 of usage a month, and the script caps itself below that.
 // ─────────────────────────────────────────────────────────────
 
-const VERSION = "1.1.1"
+const VERSION = "1.1.2"
 const REPO = "bigeuro/BusyNess-Widget"
 const RAW_URL = `https://raw.githubusercontent.com/${REPO}/main/BusyNess.js`
 const REPO_URL = `https://github.com/${REPO}`
@@ -105,8 +105,9 @@ function actorInput(place) {
 }
 
 // Every run is capped in time and cost, so a stuck or runaway run can't drain your credit.
-const RUN_LIMITS = "timeout=180&maxItems=1&maxTotalChargeUsd=0.05"
-const SEARCH_LIMITS = "timeout=120&maxItems=5&maxTotalChargeUsd=0.10"
+// $0.50 is the lowest cost cap Apify accepts; a normal run costs about $0.006.
+const RUN_LIMITS = "timeout=180&maxItems=1&maxTotalChargeUsd=0.5"
+const SEARCH_LIMITS = "timeout=120&maxItems=5&maxTotalChargeUsd=0.5"
 async function startRun(input) { return (await apify("POST", `/acts/${ACTOR}/runs?${RUN_LIMITS}`, input)).data }
 async function waitRun(id, seconds) { return (await apify("GET", `/actor-runs/${id}?waitForFinish=${seconds}`)).data }
 async function datasetItems(id) { return await apify("GET", `/datasets/${id}/items?clean=true&format=json`) }
