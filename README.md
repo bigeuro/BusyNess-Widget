@@ -26,10 +26,15 @@ You need an iPhone with **Scriptable** ([App Store](https://apps.apple.com/app/s
 
    ```js
    const url = "https://raw.githubusercontent.com/bigeuro/BusyNess-Widget/main/BusyNess.js"
-   const code = await new Request(url).loadString()
+   const req = new Request(url)
+   const code = await req.loadString()
+   if (req.response.statusCode !== 200 || !code.includes("BusyNess Widget")) throw new Error("Download failed. Try again later.")
    let fm; try { fm = FileManager.iCloud(); fm.documentsDirectory() } catch (e) { fm = FileManager.local() }
-   fm.writeString(fm.joinPath(fm.documentsDirectory(), "BusyNess.js"), code)
-   const a = new Alert(); a.title = "Installed"; a.message = "Open the BusyNess script to set it up. You can delete this installer."; a.addAction("OK"); await a.present()
+   const path = fm.joinPath(fm.documentsDirectory(), "BusyNess.js")
+   const a = new Alert(); a.addAction("OK")
+   if (fm.fileExists(path)) { a.title = "Already installed"; a.message = "A script named BusyNess already exists, so nothing was changed. Use its Check for updates instead." }
+   else { fm.writeString(path, code); a.title = "Installed"; a.message = "Open the BusyNess script to set it up. You can delete this installer." }
+   await a.present()
    ```
 
 3. A **BusyNess** script appears in your list. You can delete the installer.
@@ -93,6 +98,18 @@ Between fetches, the widget redraws from saved data about every 15 minutes. That
 - Your Apify token is stored in the iOS **Keychain** on your phone. It's sent only to `api.apify.com`.
 - Your places and the cached data are stored in Scriptable's local folder on your phone.
 - The script talks only to Apify and, for **Check for updates**, to `raw.githubusercontent.com`. There's no analytics or tracking.
+- The cache keeps only the busyness numbers. Reviews, photos and other details from Google aren't saved.
+
+## Security
+
+- **Install only from this repo.** A changed copy of the script could read your Apify token. Scriptable's Keychain is shared by all your Scriptable scripts, so only run scripts you trust.
+- **Your token is never shown or copied.** It isn't in the debug info. The setup clears it from the clipboard after saving it.
+- **Every Apify run is capped** at 3 minutes and $0.05 (searches at $0.10). The widget also stops for the month at your monthly cap.
+- **Updates happen only when you tap Check for updates.** The script checks that the download is BusyNess before replacing itself, and keeps your token, places and settings.
+- **Tapping the time** can only refresh a place your widgets already show. A link from somewhere else can't start a new search.
+- **If your token leaks,** regenerate it in the [Apify Console](https://console.apify.com/settings/integrations) and add the new one under **Apify token → Replace token**.
+
+Found a security problem? See [SECURITY.md](SECURITY.md).
 
 ## Limits and disclaimer
 

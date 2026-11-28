@@ -18,7 +18,7 @@
 // includes $5 of usage a month, and the script caps itself below that.
 // ─────────────────────────────────────────────────────────────
 
-const VERSION = "1.1.0"
+const VERSION = "1.1.1"
 const REPO = "bigeuro/BusyNess-Widget"
 const RAW_URL = `https://raw.githubusercontent.com/${REPO}/main/BusyNess.js`
 const REPO_URL = `https://github.com/${REPO}`
@@ -103,7 +103,10 @@ function actorInput(place) {
   return { ...base, searchStringsArray: [place.query] }
 }
 
-async function startRun(input) { return (await apify("POST", `/acts/${ACTOR}/runs`, input)).data }
+// Every run is capped in time and cost, so a stuck or runaway run can't drain your credit.
+const RUN_LIMITS = "timeout=180&maxItems=1&maxTotalChargeUsd=0.05"
+const SEARCH_LIMITS = "timeout=120&maxItems=5&maxTotalChargeUsd=0.10"
+async function startRun(input) { return (await apify("POST", `/acts/${ACTOR}/runs?${RUN_LIMITS}`, input)).data }
 async function waitRun(id, seconds) { return (await apify("GET", `/actor-runs/${id}?waitForFinish=${seconds}`)).data }
 async function datasetItems(id) { return await apify("GET", `/datasets/${id}/items?clean=true&format=json`) }
 
@@ -112,7 +115,7 @@ async function searchPlaces(text) {
   const input = isUrl(text)
     ? { startUrls: [{ url: text }], maxCrawledPlacesPerSearch: 1, scrapePlaceDetailPage: false, language: "en" }
     : { searchStringsArray: [text], maxCrawledPlacesPerSearch: 5, scrapePlaceDetailPage: false, language: "en" }
-  const items = await apify("POST", `/acts/${ACTOR}/run-sync-get-dataset-items?timeout=120&clean=true&format=json`, input, 150)
+  const items = await apify("POST", `/acts/${ACTOR}/run-sync-get-dataset-items?${SEARCH_LIMITS}&clean=true&format=json`, input, 150)
   addUsage(1)
   return (Array.isArray(items) ? items : []).filter(i => i && i.title).map(i => ({
     name: i.title,
@@ -197,7 +200,7 @@ function currentStatus(cache, now) {
 }
 
 // ── fetch policy ─────────────────────────────────────────────
-function placeKey(place) { return place.placeId || slug(place.query || place.name) }
+function placeKey(place) { return String(place.placeId || slug(place.query || place.name)).replace(/[^\w-]/g, "_").slice(0, 80) }
 function cacheName(place) { return `apify-${placeKey(place)}.json` }
 
 function shouldFetch(cache, now) {
@@ -234,7 +237,9 @@ async function loadData(place, force, waitSec) {
         const run = await waitRun(cache.pending.id, waitSec)
         if (run.status === "SUCCEEDED") {
           const items = await datasetItems(run.defaultDatasetId)
-          writeJSON(`raw-${placeKey(place)}.json`, { at: Date.now(), items })
+          const keep = ["title", "placeId", "scrapedAt", "popularTimesLiveText", "popularTimesLivePercent", "popularTimesHistogram"]
+          const slim = (Array.isArray(items) ? items : []).slice(0, 1).map(it => Object.fromEntries(keep.map(k => [k, it[k]])))
+          writeJSON(`raw-${placeKey(place)}.json`, { at: Date.now(), items: slim })
           delete cache.pending
           if (!Array.isArray(items) || !items[0]) throw new Error("Place not found")
           cache.data = normalize(items[0])
@@ -265,8 +270,9 @@ function fmtTime(ms) {
   return df.string(new Date(ms))
 }
 
+function isMapsUrl(u) { return /^https:\/\/(www\.)?google\.[a-z.]{2,6}\/maps[/?]/i.test(u || "") }
 function mapsUrl(place, data) {
-  if (data && data.url) return data.url
+  if (data && isMapsUrl(data.url)) return data.url
   if (!place) return "scriptable:///run/" + encodeURIComponent(Script.name())
   const name = (data && data.title) || place.name || place.query
   let url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}`
@@ -544,6 +550,12 @@ function resolvePlace(param) {
   return isPlaceId(param) ? { name: param, query: param, placeId: param } : { name: param, query: param }
 }
 
+// True for the current place, a saved place, or one a widget has already loaded.
+function isKnownPlace(place) {
+  const s = getSettings()
+  return [s.place, ...s.places].some(x => x && placeKey(x) === placeKey(place)) || fm.fileExists(fm.joinPath(dir, cacheName(place)))
+}
+
 function rememberPlace(place) {
   const s = getSettings()
   s.place = place
@@ -592,7 +604,7 @@ async function askApiKey(guided) {
     await Safari.openInApp(APIFY_TOKEN_PAGE, false)
   }
   while (true) {
-    const clip = (Pasteboard.paste() || "").trim()
+    const clip = guided ? (Pasteboard.paste() || "").trim() : ""
     const copied = /^apify_api_\w{10,}$/.test(clip) ? clip : null
     const a = new Alert()
     a.title = guided ? "Step 3 of 3 · Paste your token" : "Apify API token"
@@ -622,6 +634,7 @@ async function askApiKey(guided) {
 }
 
 async function choosePlace(current) {
+  if (!hasKey()) { await info("Apify token needed", "Add your Apify token first, under \"Apify token\"."); return current }
   while (true) {
     const a = new Alert()
     a.title = "Choose a place"
@@ -776,9 +789,17 @@ async function widgetHelp() {
 
 async function checkUpdates() {
   let code
-  try { code = await new Request(RAW_URL).loadString() }
+  try {
+    const req = new Request(RAW_URL)
+    code = await req.loadString()
+    if (req.response && req.response.statusCode !== 200) throw new Error(`GitHub returned ${req.response.statusCode}`)
+  }
   catch (e) { await info("Couldn't check", String(e.message || e)); return }
   const m = code.match(/const VERSION = "([\d.]+)"/)
+  if (!code.includes(`const REPO = "${REPO}"`) || !code.includes("async function main()")) {
+    await info("Couldn't check", "The download didn't look like BusyNess, so nothing was changed.")
+    return
+  }
   if (!m) { await info("Couldn't check", "The download didn't look like BusyNess."); return }
   const n = m[1].split(".").map(Number), c = VERSION.split(".").map(Number)
   const diff = (n[0] - c[0]) || (n[1] - c[1]) || (n[2] - c[2])
@@ -863,7 +884,7 @@ async function main() {
   }
 
   let place = resolvePlace(param)
-  if (QUERY.refresh && place && hasKey()) { await quickRefresh(place, label); Script.complete(); return }
+  if (QUERY.refresh && place && hasKey() && isKnownPlace(place)) { await quickRefresh(place, label); Script.complete(); return }
   if (!hasKey()) await onboarding()
   if (hasKey() && !place) {
     place = await choosePlace(null)
