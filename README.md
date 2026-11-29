@@ -16,6 +16,7 @@ It's a single [Scriptable](https://scriptable.app) script, free and open source.
 - **Tap the time (↻) on the medium widget:** fetches fresh data right away, shows it, then returns to your Home Screen. To save Apify runs, it waits until 10 minutes after the last update. Before then, it tells you how long is left and shows what it has.
 - **No live reading:** Google sometimes leaves it out, mostly at quiet times. The widget then shows the typical level for this hour and tags it TYPICAL.
 - **Offline:** keeps showing the last data it got and marks it "offline".
+- **Easy on battery and data:** the widget wakes only when something on it changes. It sleeps overnight and while the place is usually closed, asks Apify for just the numbers it needs, and fetches half as often below 20% battery.
 
 ## Install
 
@@ -75,7 +76,7 @@ Run BusyNess in Scriptable at any time to:
 - **Refresh now + preview:** fetch fresh data and show the medium widget.
 - **Change place / Saved places:** search for a new place, switch between saved ones, or remove them.
 - **Apify token:** replace, test or remove your token, or run the guided setup again.
-- **Refresh & limits:** refresh interval, active hours and monthly cap.
+- **Refresh & limits:** refresh interval (30 min to 3 hours, or only when you tap ↻), active hours and monthly cap.
 - **Check for updates:** downloads the latest version from this repo. Your token, places and settings are kept.
 - **Debug info:** shows the last result and any error, and copies it so you can paste it into an issue.
 
@@ -90,10 +91,12 @@ Each refresh is one Apify run of the [Google Maps Scraper](https://apify.com/com
 | **60 min (default)** | ~510 | **$3.10** |
 | 90 min | ~340 | $2.00 |
 | 120 min | ~255 | $1.50 |
+| 3 hours | ~170 | $1.00 |
+| Only when I tap ↻ | only your taps | about $0.006 a tap |
 
-These figures are for one place. Each extra place shown on a widget adds its own runs. The script stops fetching at **750 runs a month (≈ $4.50)** so you stay inside the free plan. You can change the cap in **Refresh & limits**. Apify's prices can change, so check your usage in the [Apify Console](https://console.apify.com/billing).
+These are the most it will use. No runs happen while the place is usually closed, so a place that closes early uses less. These figures are for one place. Each extra place shown on a widget adds its own runs. The script stops fetching at **750 runs a month (≈ $4.50)** so you stay inside the free plan. You can change the cap in **Refresh & limits**. Apify's prices can change, so check your usage in the [Apify Console](https://console.apify.com/billing).
 
-Between fetches, the widget redraws from saved data about every 15 minutes. That costs nothing.
+Between fetches, the widget redraws from saved data only when something on it changes, such as the hour. That costs no Apify credit.
 
 ## Privacy
 

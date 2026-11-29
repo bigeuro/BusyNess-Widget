@@ -18,7 +18,7 @@
 // includes $5 of usage a month, and the script caps itself below that.
 // ─────────────────────────────────────────────────────────────
 
-const VERSION = "0.1.3" // beta until 1.0.0; see CHANGELOG.md
+const VERSION = "0.1.4" // beta until 1.0.0; see CHANGELOG.md
 const REPO = "bigeuro/BusyNess-Widget"
 const RAW_URL = `https://raw.githubusercontent.com/${REPO}/main/BusyNess.js`
 const REPO_URL = `https://github.com/${REPO}`
@@ -27,7 +27,7 @@ const APIFY_TOKEN_PAGE = "https://console.apify.com/settings/integrations"
 
 // Defaults. Most of these can be changed in the app under "Refresh & limits".
 const DEFAULTS = {
-  refreshMinutes: 60,    // fresh data at most this often (60 min ≈ $3/month)
+  refreshMinutes: 60,    // fresh data at most this often (60 min ≈ $3/month); 0 = only when you tap ↻
   activeStartHour: 5,    // no Apify runs before this hour…
   activeEndHour: 22,     // …or after this hour (saved data still shows)
   monthlyLimit: 750,     // hard stop ≈ $4.50, stays inside Apify's free $5
@@ -110,14 +110,17 @@ const RUN_LIMITS = "timeout=180&maxItems=1&maxTotalChargeUsd=0.5"
 const SEARCH_LIMITS = "timeout=120&maxItems=5&maxTotalChargeUsd=0.5"
 async function startRun(input) { return (await apify("POST", `/acts/${ACTOR}/runs?${RUN_LIMITS}`, input)).data }
 async function waitRun(id, seconds) { return (await apify("GET", `/actor-runs/${id}?waitForFinish=${seconds}`)).data }
-async function datasetItems(id) { return await apify("GET", `/datasets/${id}/items?clean=true&format=json`) }
+// Ask Apify only for the fields the widget uses, not the whole place record.
+const ITEM_FIELDS = ["title", "placeId", "url", "scrapedAt", "popularTimesLiveText", "popularTimesLivePercent", "popularTimesHistogram"]
+const SEARCH_FIELDS = "title,placeId,address,street,city,categoryName"
+async function datasetItems(id) { return await apify("GET", `/datasets/${id}/items?clean=true&format=json&limit=1&fields=${ITEM_FIELDS.join(",")}`) }
 
 // Quick search for the place picker: up to 5 matches, no detail pages.
 async function searchPlaces(text) {
   const input = isUrl(text)
     ? { startUrls: [{ url: text }], maxCrawledPlacesPerSearch: 1, scrapePlaceDetailPage: false, language: "en" }
     : { searchStringsArray: [text], maxCrawledPlacesPerSearch: 5, scrapePlaceDetailPage: false, language: "en" }
-  const items = await apify("POST", `/acts/${ACTOR}/run-sync-get-dataset-items?${SEARCH_LIMITS}&clean=true&format=json`, input, 150)
+  const items = await apify("POST", `/acts/${ACTOR}/run-sync-get-dataset-items?${SEARCH_LIMITS}&clean=true&format=json&fields=${SEARCH_FIELDS}`, input, 150)
   addUsage(1)
   return (Array.isArray(items) ? items : []).filter(i => i && i.title).map(i => ({
     name: i.title,
@@ -205,24 +208,91 @@ function currentStatus(cache, now) {
 function placeKey(place) { return String(place.placeId || slug(place.query || place.name)).replace(/[^\w-]/g, "_").slice(0, 80) }
 function cacheName(place) { return `apify-${placeKey(place)}.json` }
 
+const MIN = 60000
+
+function inActiveHours(now) {
+  const h = new Date(now).getHours()
+  return h >= CONFIG.activeStartHour && h < CONFIG.activeEndHour
+}
+
+// Battery and orientation checks. If iOS doesn't report them to widgets,
+// they simply never kick in.
+function lowBattery() {
+  try { return Device.batteryLevel() < 0.2 && !Device.isCharging() } catch (e) { return false }
+}
+function faceDown() {
+  try { return Device.isFaceDown() } catch (e) { return false }
+}
+
+// Minutes between automatic fetches. 0 = only when you tap ↻. Doubled on low battery.
+function intervalMinutes() {
+  const m = CONFIG.refreshMinutes
+  return m > 0 && lowBattery() ? m * 2 : m
+}
+
+// Google's chart shows 0% (or nothing) for this hour, so there's no live reading to get.
+function usuallyClosed(cache, now) {
+  if (!cache.data || cache.data.noPopularTimes) return false
+  const d = new Date(now)
+  const e = todaySeries(cache.data, d).find(x => x.hour === d.getHours())
+  return !e || !e.score
+}
+
+// The next hour today when the place is usually open, or null.
+function nextOpen(cache, now) {
+  const d = new Date(now)
+  const e = (cache.data.week[d.getDay()] || []).find(x => x.hour > d.getHours() && x.score > 0)
+  if (!e) return null
+  d.setHours(e.hour, 0, 0, 0)
+  return d.getTime()
+}
+
+// After repeated failures, wait longer each time: 15, 30, 60, then 120 min.
+function retryWait(cache) {
+  return Math.min(120, CONFIG.retryMinutes * 2 ** Math.max(0, (cache.failures || 1) - 1)) * MIN
+}
+
 function shouldFetch(cache, now) {
   if (getUsage().count >= CONFIG.monthlyLimit) return false
-  if (cache.lastAttempt && now - cache.lastAttempt < CONFIG.retryMinutes * 60000) return false
+  if (cache.lastAttempt && now - cache.lastAttempt < retryWait(cache)) return false
   if (!cache.data) return true
-  const h = new Date(now).getHours()
-  if (h < CONFIG.activeStartHour || h >= CONFIG.activeEndHour) return false
+  if (!inActiveHours(now)) return false
   if (cache.data.noPopularTimes) return now - cache.fetchedAt >= 24 * 3600000
-  return now - cache.fetchedAt >= CONFIG.refreshMinutes * 60000
+  const m = intervalMinutes()
+  if (!m || usuallyClosed(cache, now) || faceDown()) return false
+  // 5 minutes' slack, so a wake right on the hour still fetches.
+  return now - cache.fetchedAt >= (m - 5) * MIN
+}
+
+// When the widget should wake next. Between these moments nothing on it
+// changes, so waking more often would only use battery.
+function nextWake(cache, now) {
+  if (cache.pending) return now + 5 * MIN
+  const at = h => { const x = new Date(now); x.setHours(h, 0, 0, 0); if (x.getTime() <= now) x.setDate(x.getDate() + 1); return x.getTime() }
+  const topOfHour = ms => { const x = new Date(ms); if (x.getMinutes() || x.getSeconds() || x.getMilliseconds()) { x.setMinutes(0, 0, 0); x.setHours(x.getHours() + 1) } return x.getTime() }
+  const t = [now + 6 * 3600000]
+  if (!inActiveHours(now)) t.push(at(CONFIG.activeStartHour))                                  // sleep until morning
+  else if (usuallyClosed(cache, now)) t.push(nextOpen(cache, now) || at(CONFIG.activeStartHour)) // sleep until it opens
+  else t.push(topOfHour(now + 1))                                                              // the current-hour bar moves on
+  if (cache.fetchedAt) t.push(cache.fetchedAt + CONFIG.liveMaxAgeMinutes * MIN)                // LIVE turns TYPICAL
+  if (cache.lastError && cache.lastAttempt) t.push(cache.lastAttempt + retryWait(cache))
+  const m = intervalMinutes()
+  const due = cache.fetchedAt + m * MIN
+  if (cache.fetchedAt && m && inActiveHours(due)) {
+    const hb = topOfHour(due)
+    t.push(hb - due <= 15 * MIN ? hb : due) // fetch with the hourly redraw instead of waking twice
+  }
+  return Math.max(now + 5 * MIN, Math.min(...t.filter(x => x > now)))
 }
 
 // Starts an Apify run when data is due, then waits up to waitSec for it.
 // If it isn't done yet, the run ID is saved and picked up next refresh.
 async function loadData(place, force, waitSec) {
-  if (!place) return { cache: null, error: "Open Scriptable to choose a place", pending: false }
+  const now = Date.now()
+  if (!place) return { cache: null, error: "Open Scriptable to choose a place", pending: false, wake: now + 60 * MIN }
   const name = cacheName(place)
   const cache = readJSON(name, null) || {}
   let error = null
-  const now = Date.now()
 
   if (!hasKey()) error = "Open Scriptable to add your Apify token"
   else {
@@ -239,14 +309,14 @@ async function loadData(place, force, waitSec) {
         const run = await waitRun(cache.pending.id, waitSec)
         if (run.status === "SUCCEEDED") {
           const items = await datasetItems(run.defaultDatasetId)
-          const keep = ["title", "placeId", "scrapedAt", "popularTimesLiveText", "popularTimesLivePercent", "popularTimesHistogram"]
-          const slim = (Array.isArray(items) ? items : []).slice(0, 1).map(it => Object.fromEntries(keep.map(k => [k, it[k]])))
+          const slim = (Array.isArray(items) ? items : []).slice(0, 1).map(it => Object.fromEntries(ITEM_FIELDS.map(k => [k, it[k]])))
           writeJSON(`raw-${placeKey(place)}.json`, { at: Date.now(), items: slim })
           delete cache.pending
           if (!Array.isArray(items) || !items[0]) throw new Error("Place not found")
           cache.data = normalize(items[0])
           cache.fetchedAt = cache.data.scrapedAt
           delete cache.lastError
+          delete cache.failures
         } else if ((run.status === "READY" || run.status === "RUNNING") && now - cache.pending.startedAt < 10 * 60000) {
           // still running — the next refresh picks it up
         } else {
@@ -257,11 +327,18 @@ async function loadData(place, force, waitSec) {
     } catch (e) {
       error = String(e.message || e)
       cache.lastError = error
+      cache.failures = (cache.failures || 0) + 1
     }
+    cache.nextWake = nextWake(cache, Date.now())
     writeJSON(name, cache)
   }
   error = error || cache.lastError || null
-  return { cache: cache.data ? cache : null, error: error || (cache.data ? null : cache.pending ? "Loading…" : "No data yet"), pending: !!cache.pending }
+  return {
+    cache: cache.data ? cache : null,
+    error: error || (cache.data ? null : cache.pending ? "Loading…" : "No data yet"),
+    pending: !!cache.pending,
+    wake: cache.nextWake || now + 60 * MIN,
+  }
 }
 
 // ── rendering ────────────────────────────────────────────────
@@ -523,12 +600,12 @@ function buildChartWidget(w, place, cache, error, label, family) {
 }
 
 function buildWidget(place, res, family, label) {
-  const { cache, error, pending } = res
+  const { cache, error } = res
   const w = new ListWidget()
   w.backgroundColor = Color.dynamic(Color.white(), new Color("#1C1C1E"))
   w.setPadding(PAD, PAD, PAD, PAD)
   w.url = mapsUrl(place, cache && cache.data)
-  w.refreshAfterDate = new Date(Date.now() + (pending ? 5 : 15) * 60000)
+  w.refreshAfterDate = new Date(res.wake || Date.now() + 60 * MIN)
 
   if (family === "small") {
     addInfo(w, place, cache, error)
@@ -721,8 +798,11 @@ async function limitsMenu() {
     a.title = "Refresh & limits"
     a.message =
       `This month: ${u.count} runs ≈ $${(u.count * CONFIG.costPerRun).toFixed(2)}\n` +
-      `Refresh every ${CONFIG.refreshMinutes} min, ${hour12(CONFIG.activeStartHour)}–${hour12(CONFIG.activeEndHour)} ` +
-      `≈ ${perMonth} runs ≈ $${(perMonth * CONFIG.costPerRun).toFixed(2)}/month per place\n` +
+      (CONFIG.refreshMinutes
+        ? `Refresh every ${intervalLabel(CONFIG.refreshMinutes)}, ${hour12(CONFIG.activeStartHour)}–${hour12(CONFIG.activeEndHour)} ` +
+          `≈ up to ${perMonth} runs ≈ $${(perMonth * CONFIG.costPerRun).toFixed(2)}/month per place\n`
+        : `Fresh data only when you tap ↻ on the widget\n`) +
+      `Skips runs while the place is usually closed, and refreshes half as often below 20% battery.\n` +
       `Monthly cap: ${CONFIG.monthlyLimit} runs ≈ $${(CONFIG.monthlyLimit * CONFIG.costPerRun).toFixed(2)}`
     a.addAction("Refresh interval")
     a.addAction("Active hours")
@@ -734,11 +814,14 @@ async function limitsMenu() {
     const s = getSettings()
     s.prefs = s.prefs || {}
     if (i === 0) {
-      const opts = [30, 45, 60, 90, 120]
+      const opts = [30, 45, 60, 90, 120, 180, 0]
       const p = new Alert()
       p.title = "Refresh interval"
-      p.message = "How often to fetch fresh data. Below 45 min may go over Apify's free $5."
-      opts.forEach(m => p.addAction(`${m} min ≈ $${(runsPerMonth(m) * CONFIG.costPerRun).toFixed(2)}/month`))
+      p.message = "How often to fetch fresh data. Longer saves battery, data and Apify credit. Below 45 min may go over Apify's free $5.\n\n" +
+        "\"Only when I tap ↻\" uses the least: the widget shows the usual level and fetches live data only when you tap the time."
+      opts.forEach(m => p.addAction(m
+        ? `${intervalLabel(m)} ≈ $${(runsPerMonth(m) * CONFIG.costPerRun).toFixed(2)}/month`
+        : "Only when I tap ↻"))
       p.addCancelAction("Cancel")
       const j = await p.presentSheet()
       if (j >= 0 && j < opts.length) s.prefs.refreshMinutes = opts[j]
@@ -772,7 +855,9 @@ async function limitsMenu() {
 }
 
 function hour12(h) { return h === 0 || h === 24 ? "12 AM" : h === 12 ? "12 PM" : h < 12 ? `${h} AM` : `${h - 12} PM` }
+function intervalLabel(m) { return m % 60 === 0 && m > 60 ? `${m / 60} hours` : `${m} min` }
 function runsPerMonth(minutes) {
+  if (!minutes) return 0
   return Math.round(Math.max(0, CONFIG.activeEndHour - CONFIG.activeStartHour) * 60 / minutes * 30)
 }
 
@@ -785,7 +870,7 @@ async function widgetHelp() {
     "   • When Interacting: Open URL (opens Google Maps)\n" +
     "   • Parameter: leave blank for your current place, or type a saved place's name.\n" +
     "     Add \" | Label\" for a short title, e.g. \"Planet Fitness | PF\".\n\n" +
-    "The widget refreshes about every 15 minutes and fetches fresh data at most once per refresh interval.\n\n" +
+    "To save battery and data, the widget wakes only when something on it changes: new data is due, the hour changes, or a live reading gets old. It sleeps overnight and while the place is usually closed.\n\n" +
     "On the medium widget, tap the time (↻) to fetch fresh data right away.")
 }
 
@@ -837,6 +922,12 @@ function rawSummary(place) {
   )
   // Every day Apify returned, as hour:percent, so it can be compared with Google's chart.
   lines.push(`today is ${DAY_KEYS[new Date().getDay()]} · local hour ${new Date().getHours()}`)
+  if (cache) {
+    lines.push(
+      `next widget wake: ${cache.nextWake ? new Date(cache.nextWake).toLocaleString() : "(not set)"}`,
+      `interval: ${intervalMinutes() || "tap only"} min · usually closed now: ${usuallyClosed(cache, Date.now())} · low battery: ${lowBattery()} · face down: ${faceDown()}`,
+    )
+  }
   for (const [day, arr] of Object.entries(hist)) {
     if (Array.isArray(arr)) lines.push(`${day}: ${arr.map(e => `${e.hour}:${e.occupancyPercent}`).join(" ")}`)
   }

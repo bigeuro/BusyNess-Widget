@@ -4,6 +4,20 @@ BusyNess Widget is in beta. Versions are 0.1.x until the first stable release, 1
 
 > **Renumbered on 2026-11-27.** The first beta releases were numbered 1.0.0 to 1.1.2 by mistake. They're listed below under their beta numbers. If your copy says 1.x, **Check for updates** won't offer 0.1.3, because it only installs higher numbers. Reinstall once with the installer in the README. Your token, places and settings are kept.
 
+## 0.1.4 · 2026-11-28
+
+Uses less battery, data and Apify credit, especially while you're not using your phone.
+
+- **Changed:** the widget wakes only when something on it changes: new data is due, the hour changes, or a live reading gets too old to show. Before, it woke every 15 minutes, day and night.
+- **Changed:** it sleeps overnight (outside active hours) and while the place is usually closed, and wakes again when the place usually opens.
+- **Changed:** no Apify runs while Google shows 0% for this hour, since there's no live reading to get then.
+- **Changed:** Apify sends only the few fields the widget uses, instead of the whole place record. The same goes for place search.
+- **Changed:** below 20% battery and not charging, it fetches half as often.
+- **Changed:** no runs while the phone is lying face down, if iOS reports that to widgets.
+- **Changed:** after repeated failures, it waits longer between tries: 15, 30, 60, then 120 minutes.
+- **New:** refresh intervals of 3 hours and "Only when I tap ↻". With tap-only, the widget shows the usual level and fetches live data only when you tap the time.
+- **New:** Debug info lists every day's hourly busyness, the next widget wake, and the battery-saving checks.
+
 ## 0.1.3 · 2026-11-27
 
 - **Fixed:** place search and refreshing failed with "Maximum cost per run is less than the allowed minimum of $0.50". Each Apify run is now capped at $0.50, the lowest cap Apify accepts. A normal run costs about $0.006.
