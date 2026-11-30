@@ -64,6 +64,9 @@ li p{margin:0 0 12px;color:var(--text-2);font-size:15px;text-wrap:pretty}
 @media (hover:hover){.btn:hover{filter:brightness(.97)}}
 .hint{font-size:13px;color:var(--text-2);margin:8px 0 0}.hint:empty{margin:0}
 
+.demo{margin:4px 0 26px}
+.demo h2{margin:0 0 10px}
+.demo video{display:block;width:100%;height:auto;border-radius:var(--r);background:#0F0F12}
 details{margin:4px 0 26px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
 summary{padding:14px 16px;font-weight:600;font-size:15px;cursor:pointer;list-style-position:inside}
 pre{margin:0;padding:0 16px 16px;overflow-x:auto;font:12px/1.55 ui-monospace,"SF Mono",Menlo,monospace;white-space:pre;color:var(--text)}
@@ -141,6 +144,14 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:8px}
       </div>
     </li>
   </ol>
+
+  <section class="demo">
+    <h2>Watch the setup</h2>
+    <video controls playsinline muted preload="none" poster="media/install-demo-poster.jpg" width="1080" height="1080"
+      aria-label="47-second walkthrough of the install: copy the installer, paste it into Scriptable, connect a free Apify account, choose a place, and add the widget">
+      <source src="media/install-demo.mp4" type="video/mp4">
+    </video>
+  </section>
 
   <details>
     <summary>Show the installer code</summary>

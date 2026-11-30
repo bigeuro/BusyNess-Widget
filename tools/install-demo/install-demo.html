@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BusyNess Widget · install walkthrough</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:540px;height:540px;overflow:hidden;background:#0F0F12}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;color:#fff}
+#stage{position:relative;width:540px;height:540px;overflow:hidden;
+  background:radial-gradient(420px 420px at 400px 270px,rgba(255,90,121,.16),rgba(255,90,121,0) 70%),#0F0F12}
+
+/* ---------- side captions ---------- */
+#side{position:absolute;left:34px;top:0;width:212px;height:540px}
+.brand{position:absolute;top:36px;left:0;display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;letter-spacing:-.01em}
+.brand .mk{width:28px;height:28px;border-radius:7px;background:#1C1C1E;display:grid;place-items:center;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.14)}
+.cap{position:absolute;left:0;top:150px;width:212px}
+.cap .k{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#FF5A79;margin-bottom:9px;font-variant-numeric:tabular-nums}
+.cap h1{font-size:25px;line-height:1.12;letter-spacing:-.025em;font-weight:700;margin-bottom:11px;text-wrap:balance}
+.cap p{font-size:13.5px;line-height:1.45;color:#A1A1A6;text-wrap:pretty}
+.prog{position:absolute;left:0;top:430px;display:flex;gap:5px}
+.prog i{display:block;width:36px;height:3px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
+.prog i b{display:block;height:100%;width:0;background:#FF5A79}
+.url{position:absolute;left:0;top:452px;font-size:12px;color:#A1A1A6;letter-spacing:-.005em}
+.url b{color:#fff;font-weight:600}
+
+/* ---------- phone ---------- */
+#phone{position:absolute;left:272px;top:27px;width:232px;height:486.6px;border-radius:44px;background:#0A0A0B;
+  box-shadow:0 0 0 1.5px #3A3A3E,0 0 0 2.5px #1A1A1C,0 30px 60px rgba(0,0,0,.55),0 8px 18px rgba(0,0,0,.35)}
+#screen{position:absolute;left:7px;top:7px;width:393px;height:852px;transform:scale(.55471);transform-origin:0 0;border-radius:62px;overflow:hidden;background:#000}
+.island{position:absolute;left:134px;top:11px;width:125px;height:37px;border-radius:20px;background:#000;z-index:50}
+.homebar{position:absolute;left:131px;bottom:8px;width:131px;height:5px;border-radius:3px;background:#111;z-index:49}
+.homebar.lt{background:#fff}
+.L{position:absolute;inset:0;overflow:hidden;visibility:hidden;will-change:transform,opacity}
+
+/* status bar */
+.sb{position:absolute;left:0;right:0;top:0;height:54px;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:4px 32px 0 54px;color:#000}
+.sb.dk{color:#fff}
+.saf .sb{background:#F2F2F7}#Lsu .sb,#Ltk .sb{background:#fff}
+.sb .tm{font-size:17px;font-weight:600;letter-spacing:-.02em;width:56px;text-align:center}
+.sb .tm.back{font-size:13px;width:auto;margin-left:-22px;display:flex;align-items:center;gap:2px}
+.sb .ic{display:flex;gap:6px;align-items:center}
+
+/* finger */
+#finger{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.5);
+  box-shadow:0 0 0 2px rgba(0,0,0,.18),0 4px 14px rgba(0,0,0,.25);z-index:60;opacity:0;pointer-events:none}
+#ripple{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;border:3px solid rgba(255,255,255,.85);z-index:59;opacity:0;pointer-events:none}
+
+/* ---------- iOS alert ---------- */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.22);opacity:0;z-index:20}
+.al{position:absolute;left:61.5px;top:50%;width:270px;border-radius:14px;background:rgba(242,242,247,.97);color:#000;opacity:0;visibility:hidden;z-index:30;overflow:hidden;
+  box-shadow:0 10px 40px rgba(0,0,0,.18)}
+.al-b{padding:19px 16px 18px;text-align:center}
+.al-t{font-size:17px;font-weight:600;line-height:1.3;letter-spacing:-.02em}
+.al-m{font-size:13px;line-height:1.38;margin-top:3px;letter-spacing:-.005em}
+.al-f{margin-top:14px;height:28px;border-radius:6px;background:#fff;border:.5px solid rgba(60,60,67,.3);text-align:left;font-size:13px;line-height:27px;padding:0 7px;position:relative;white-space:nowrap;overflow:hidden}
+.al-f .ph{color:rgba(60,60,67,.35)}
+.al-f .dots{letter-spacing:1px;font-size:11px}
+.caret{display:inline-block;width:2px;height:16px;background:#007AFF;vertical-align:-3px;margin-left:1px;opacity:0}
+.al-x{height:44px;display:flex;align-items:center;justify-content:center;font-size:17px;color:#007AFF;border-top:.5px solid rgba(60,60,67,.29);letter-spacing:-.02em}
+.al-x.b{font-weight:600}
+.al-btns.h{display:flex}.al-btns.h .al-x{flex:1}.al-btns.h .al-x+.al-x{border-left:.5px solid rgba(60,60,67,.29)}
+
+/* action sheet */
+.sh{position:absolute;left:8px;right:8px;bottom:34px;z-index:30;opacity:0;visibility:hidden}
+.sh .grp{background:rgba(242,242,247,.97);border-radius:14px;overflow:hidden}
+.sh .hd{padding:14px 16px;text-align:center;border-bottom:.5px solid rgba(60,60,67,.29)}
+.sh .hd b{display:block;font-size:13px;color:#8A8A8E;font-weight:600}.sh .hd span{font-size:13px;color:#8A8A8E}
+.sh .op{height:57px;display:flex;align-items:center;justify-content:center;padding:0 14px;text-align:center;font-size:17px;color:#007AFF;border-bottom:.5px solid rgba(60,60,67,.29);letter-spacing:-.02em;line-height:1.2}
+.sh .op:last-child{border-bottom:0}
+.sh .cn{margin-top:8px;background:#fff;border-radius:14px;height:57px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;color:#007AFF}
+
+/* keyboard */
+.kb{position:absolute;left:0;right:0;bottom:0;height:291px;background:#D1D4DA;z-index:35;padding:8px 3px 0;transform:translateY(100%)}
+.kb .sug{height:36px;display:flex;justify-content:space-around;align-items:center;font-size:16px;color:#333;margin-bottom:4px}
+.kb .row{display:flex;justify-content:center;gap:6px;margin-bottom:11px}
+.kb .ky{width:33px;height:43px;border-radius:5px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.3);display:grid;place-items:center;font-size:22px;color:#000}
+.kb .ky.w{width:44px;background:#ABB0BA}.kb .ky.sp{width:186px;font-size:16px}.kb .ky.rt{width:90px;background:#007AFF;color:#fff;font-size:16px}
+.kb .ky.dn{background:#ABB0BA}
+
+/* ---------- Safari ---------- */
+.saf{background:#F2F2F7}
+.pgwrap{position:absolute;left:0;right:0;top:0;bottom:0;overflow:hidden}
+.pg{position:absolute;left:0;top:0;width:393px;padding:62px 20px 140px;color:#1C1C1E;font-size:17px;line-height:1.5}
+.sfbar{position:absolute;left:0;right:0;bottom:0;height:92px;background:rgba(249,249,251,.94);border-top:.5px solid rgba(0,0,0,.12);z-index:25;padding:9px 14px 0;display:flex;gap:10px;align-items:flex-start}
+.sfbar .pill{flex:1;height:44px;border-radius:22px;background:#E5E5EA;display:flex;align-items:center;justify-content:center;gap:6px;font-size:16px;color:#1C1C1E;letter-spacing:-.01em}
+.sfbar .btn2{width:44px;height:44px;border-radius:22px;background:#E5E5EA;display:grid;place-items:center}
+
+/* install page copy (mirrors docs/index.html, light theme) */
+.pg header{display:flex;align-items:center;gap:12px;margin:8px 0 18px}
+.pg .mark{width:44px;height:44px;border-radius:11px;background:#1C1C1E;display:grid;place-items:center}
+.pg h1{font-size:26px;line-height:1.15;letter-spacing:-.02em;font-weight:700}
+.pg .lede{color:#5B5B60;margin:0 0 22px}
+.pg ol{list-style:none}
+.pg li{display:grid;grid-template-columns:32px 1fr;column-gap:14px;padding:0 0 22px;position:relative}
+.pg li .n{width:32px;height:32px;border-radius:50%;background:#fff;border:1px solid rgba(60,60,67,.16);display:grid;place-items:center;font-weight:600;font-size:15px}
+.pg li:not(:last-child)::after{content:"";position:absolute;left:15.5px;top:38px;bottom:6px;width:1px;background:rgba(60,60,67,.16)}
+.pg h2{font-size:17px;font-weight:600;margin:4px 0 2px;line-height:1.3}
+.pg li p{margin:0 0 12px;color:#5B5B60;font-size:15px}
+.pbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;padding:12px 18px;border-radius:14px;border:1px solid rgba(60,60,67,.16);background:#fff;font-size:17px;font-weight:600;line-height:1.2}
+.pbtn.primary{background:#FF5A79;border-color:transparent}
+.pbtn.done{background:#248A3D;color:#fff}
+.pbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hint{font-size:13px;color:#5B5B60;margin-top:8px;height:0;overflow:hidden}
+
+/* widget */
+.wd{height:100%;background:#1C1C1E;color:#fff;border-radius:22px;padding:16px;display:flex;flex-direction:column}
+.wd .hd{display:flex;justify-content:space-between;gap:8px}
+.wd .nm{font-size:12px;font-weight:600}.wd .sub{font-size:11px;color:#A1A1A6}
+.wd .rt{text-align:right}.wd .tg{font-size:10px;font-weight:600;color:#FF5A79}.wd .st{font-size:14px;font-weight:700;color:#FF453A}
+.wd .bars{flex:1;display:flex;align-items:flex-end;gap:2px;margin-top:10px;border-bottom:1px solid rgba(142,142,147,.3)}
+.wd .bars i{flex:1;background:rgba(142,142,147,.42);border-radius:2.5px 2.5px 0 0;transform-origin:bottom}
+.wd .bars i.now{background:#FF5A79}
+.wd .hrs{display:flex;justify-content:space-between;font-size:9px;color:#A1A1A6;margin-top:3px}
+
+/* Apify pages (schematic) */
+.ap{position:absolute;left:0;right:0;top:54px;bottom:92px;background:#fff;color:#1C1C1E;padding:40px 28px}
+.ap h2{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.ap .sub{font-size:15px;color:#6E6E73;margin:8px 0 28px}
+.ap .bt{height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;font-weight:600;margin-bottom:12px}
+.ap .bt.gh{border:1px solid #D1D1D6}
+.ap .bt.dk{background:#1C1C1E;color:#fff;margin-top:18px}
+.ap .or{text-align:center;color:#8E8E93;font-size:13px;margin:16px 0}
+.ap .in{height:50px;border-radius:12px;border:1px solid #D1D1D6;padding:0 14px;display:flex;align-items:center;color:#AEAEB2;font-size:16px;margin-bottom:12px}
+.ap .ok{position:absolute;left:28px;right:28px;top:150px;text-align:center;opacity:0}
+.ap .ok .ck{width:64px;height:64px;border-radius:50%;background:#34C759;display:grid;place-items:center;margin:0 auto 18px}
+.ap .ok b{display:block;font-size:22px;letter-spacing:-.02em;margin-bottom:6px}.ap .ok span{color:#6E6E73;font-size:15px}
+.ap .crumb{font-size:13px;color:#8E8E93;margin-bottom:6px}
+.ap .sec{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#8E8E93;margin:30px 0 10px}
+.ap .card{border:1px solid #E5E5EA;border-radius:14px;padding:16px}
+.ap .card .r1{display:flex;justify-content:space-between;font-size:15px;font-weight:600;margin-bottom:12px}
+.ap .card .r1 span{font-weight:400;color:#8E8E93;font-size:13px}
+.ap .tok{display:flex;align-items:center;gap:10px}
+.ap .tok code{flex:1;height:44px;border-radius:10px;background:#F2F2F7;font:14px/44px ui-monospace,"SF Mono",Menlo,monospace;padding:0 12px;color:#3A3A3C;white-space:nowrap;overflow:hidden}
+.ap .tok .cp{width:44px;height:44px;border-radius:10px;border:1px solid #D1D1D6;display:grid;place-items:center}
+.toast{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);background:rgba(28,28,30,.92);color:#fff;font-size:15px;font-weight:600;padding:11px 18px;border-radius:22px;display:flex;gap:8px;align-items:center;opacity:0;z-index:26;white-space:nowrap}
+
+/* ---------- Scriptable editor ---------- */
+.ed{background:#fff;color:#000}
+.ed .nav{position:absolute;top:54px;left:0;right:0;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:.5px solid rgba(0,0,0,.12)}
+.ed .nav .dn{font-size:17px;color:#007AFF}.ed .nav .ti{font-size:17px;font-weight:600;letter-spacing:-.02em}
+.ed pre{position:absolute;top:110px;left:14px;right:14px;font:12.5px/1.55 ui-monospace,"SF Mono",Menlo,monospace;white-space:pre-wrap;word-break:break-all;color:#1C1C1E}
+.ed pre .k{color:#AD3DA4;font-weight:600}.ed pre .s{color:#C41A16}.ed pre .f{color:#3E6D74}
+.ed .tb{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:.5px solid rgba(0,0,0,.12);background:#F9F9F9;display:flex;justify-content:space-between;align-items:flex-start;padding:12px 22px 0}
+.ed .tb .g{display:flex;gap:26px;color:#007AFF;font-size:17px}
+.paste{position:absolute;background:#1C1C1E;color:#fff;font-size:15px;padding:9px 14px;border-radius:9px;z-index:22;opacity:0}
+.paste::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#1C1C1E}
+.ecaret{display:inline-block;width:2px;height:17px;background:#007AFF;vertical-align:-3px}
+
+/* ---------- Scriptable list ---------- */
+.ls{background:#F2F2F7;color:#000}
+.ls .top{position:absolute;top:54px;left:0;right:0;height:44px;display:flex;justify-content:flex-end;align-items:center;padding:0 16px;gap:20px;color:#007AFF;font-size:22px}
+.ls h1{position:absolute;top:98px;left:16px;font-size:34px;font-weight:700;letter-spacing:-.03em}
+.ls .srch{position:absolute;top:150px;left:16px;right:16px;height:36px;border-radius:10px;background:rgba(118,118,128,.12);color:rgba(60,60,67,.6);font-size:17px;display:flex;align-items:center;padding:0 10px;gap:6px}
+.ls .grid{position:absolute;top:204px;left:16px;right:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{height:112px;border-radius:14px;color:#fff;padding:12px 13px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+.tile .gl{width:30px;height:30px}
+.tile b{font-size:17px;font-weight:600;letter-spacing:-.02em}
+.tile .more{position:absolute;right:12px;top:10px;font-size:18px;opacity:.8;letter-spacing:1px}
+.pv{position:absolute;inset:0;z-index:31;opacity:0;visibility:hidden;background:rgba(0,0,0,.45);backdrop-filter:blur(8px)}
+.pv .wd{position:absolute;left:27.5px;top:347px;width:338px;height:158px}
+.pv .cl{position:absolute;top:66px;right:20px;color:#fff;font-size:17px;font-weight:600}
+
+/* ---------- Home Screen ---------- */
+.hm{background:linear-gradient(165deg,#1E2A4A 0%,#3A2F63 48%,#9C4A69 100%)}
+.ico{position:absolute;width:64px}
+.ico .sq{width:64px;height:64px;border-radius:15px;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.25)}
+.ico .lb{width:40px;height:7px;border-radius:4px;background:rgba(255,255,255,.55);margin:8px auto 0}
+.dock{position:absolute;left:12px;right:12px;bottom:12px;height:96px;border-radius:38px;background:rgba(255,255,255,.2);backdrop-filter:blur(20px);display:flex;justify-content:space-around;align-items:center;padding:0 14px}
+.dock .sq{width:64px;height:64px;border-radius:15px}
+.hbtn{position:absolute;top:62px;height:32px;border-radius:16px;background:rgba(255,255,255,.28);backdrop-filter:blur(12px);color:#fff;font-size:15px;font-weight:600;display:grid;place-items:center;opacity:0;z-index:12}
+#plus{left:22px;width:32px;font-size:22px;font-weight:500}
+#hdone{right:22px;padding:0 14px}
+.hw{position:absolute;left:27.5px;top:100px;width:338px;height:158px;opacity:0}
+.ph{background:rgba(28,28,30,.92);border-radius:22px;color:#fff;display:grid;place-items:center;font-size:14px;font-weight:500;text-align:center;padding:0 30px;color:rgba(255,255,255,.75)}
+.gal{position:absolute;left:0;right:0;top:58px;bottom:0;background:#F2F2F7;border-radius:38px 38px 0 0;z-index:14;transform:translateY(105%);color:#000;overflow:hidden}
+.gal .gb{width:36px;height:5px;border-radius:3px;background:#C7C7CC;margin:6px auto 0}
+.gal .pgA,.gal .pgB{position:absolute;inset:20px 0 0}
+.gal .sr{margin:14px 16px 18px;height:40px;border-radius:12px;background:rgba(118,118,128,.12);display:flex;align-items:center;padding:0 12px;color:rgba(60,60,67,.6);font-size:17px}
+.gal .lst{margin:0 16px;background:#fff;border-radius:14px;overflow:hidden}
+.gal .row{height:58px;display:flex;align-items:center;gap:12px;padding:0 14px;border-bottom:.5px solid rgba(60,60,67,.18);font-size:17px}
+.gal .row:last-child{border-bottom:0}
+.gal .row .ri{width:34px;height:34px;border-radius:8px}
+.gal .row .rb{height:9px;border-radius:5px;background:#E5E5EA}
+.gal .pgB{text-align:center}
+.gal .pgB h3{font-size:28px;font-weight:700;letter-spacing:-.02em;margin-top:30px}
+.gal .pgB p{font-size:15px;color:#6E6E73;margin:6px 30px 0}
+.gal .pgB .ph{position:absolute;left:27.5px;top:150px;width:338px;height:158px}
+.gal .dots{position:absolute;left:0;right:0;top:330px;display:flex;justify-content:center;gap:8px}
+.gal .dots i{width:8px;height:8px;border-radius:50%;background:#C7C7CC}.gal .dots i.on{background:#3A3A3C}
+.gal .add{position:absolute;left:50%;top:380px;transform:translateX(-50%);height:50px;padding:0 26px;border-radius:25px;background:#007AFF;color:#fff;font-size:17px;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.cfg{position:absolute;left:24px;right:24px;top:282px;border-radius:26px;background:rgba(255,255,255,.96);z-index:13;color:#000;opacity:0;visibility:hidden;padding:6px 0;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.cfg .r{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:17px;border-bottom:.5px solid rgba(60,60,67,.18)}
+.cfg .r:last-child{border-bottom:0}
+.cfg .r span{color:#007AFF}.cfg .r span.g{color:#C7C7CC}
+.hdim{position:absolute;inset:0;background:rgba(0,0,0,.25);z-index:11;opacity:0}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="side">
+    <div class="brand"><div class="mk"><svg width="17" height="17" viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="9" rx="1.5" fill="#8E8E93"/><rect x="13.5" y="7" width="5" height="19" rx="1.5" fill="#FF5A79"/><rect x="22" y="12" width="5" height="14" rx="1.5" fill="#8E8E93"/></svg></div>BusyNess Widget</div>
+    <div id="caps"></div>
+    <div class="prog" id="prog"></div>
+    <div class="url">Install on your iPhone<br><b>bigeuro.github.io/BusyNess-Widget</b></div>
+  </div>
+  <div id="phone"><div id="screen">
+    <div class="island"></div>
+    <div id="layers"></div>
+    <div id="finger"></div><div id="ripple"></div>
+  </div></div>
+</div>
+<script>
+// ================= helpers =================
+const $ = s => document.querySelector(s)
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
+const seg = (t, a, b) => clamp((t - a) / (b - a))
+const eo = x => 1 - Math.pow(1 - x, 3)
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2
+const S = 0.55471
+const DURATION = 47
+
+const ICONS = `<svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
+<svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.4 6.8a6.6 6.6 0 0 1 9.2 0l-1.4 1.4a4.6 4.6 0 0 0-6.4 0zM1.1 4.5a9.8 9.8 0 0 1 13.8 0l-1.4 1.4a7.8 7.8 0 0 0-11 0z" fill="currentColor"/></svg>
+<svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2" fill="currentColor"/><rect x="24" y="4.5" width="2" height="4" rx="1" fill="currentColor" opacity=".4"/></svg>`
+const sb = (dark, back) => `<div class="sb ${dark ? "dk" : ""}">${back
+  ? `<span class="tm back"><svg width="8" height="12" viewBox="0 0 8 12"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Scriptable</span>`
+  : `<span class="tm">6:12</span>`}<span class="ic">${ICONS}</span></div>`
+
+function alertHTML(id, title, msg, btns, o = {}) {
+  const vert = btns.length > 2 || o.v
+  return `<div class="al" id="${id}"><div class="al-b"><div class="al-t">${title}</div>${msg ? `<div class="al-m">${msg}</div>` : ""}${o.field || ""}</div>
+  <div class="al-btns ${vert ? "v" : "h"}">${btns.map((b, i) => `<div class="al-x ${o.bold === i ? "b" : ""}" data-i="${i}">${b}</div>`).join("")}</div></div>`
+}
+
+const BARS = [18,30,42,38,33,28,26,29,34,38,44,52,66,82,88,74,56,38,24], NOW = 13
+const widgetHTML = (cls = "") => `<div class="wd ${cls}"><div class="hd"><div><div class="nm">TG The Gym</div><div class="sub">Rancho Bernardo</div></div>
+  <div class="rt"><div class="tg">LIVE · 6:12 PM</div><div class="st">Busier than usual</div></div></div>
+  <div class="bars">${BARS.map((h, i) => `<i class="${i === NOW ? "now" : ""}" data-h="${h}" style="height:${h}%"></i>`).join("")}</div>
+  <div class="hrs"><span>6a</span><span>9a</span><span>12p</span><span>3p</span><span>6p</span><span>9p</span></div></div>`
+
+const INSTALLER = `const url = "https://raw.githubusercontent.com/bigeuro/BusyNess-Widget/main/BusyNess.js"
+const req = new Request(url)
+const code = await req.loadString()
+if (req.response.statusCode !== 200 || !code.includes("BusyNess Widget")) throw new Error("Download failed. Try again later.")
+let fm; try { fm = FileManager.iCloud(); fm.documentsDirectory() } catch (e) { fm = FileManager.local() }
+const path = fm.joinPath(fm.documentsDirectory(), "BusyNess.js")
+const a = new Alert(); a.addAction("OK")
+if (fm.fileExists(path)) { a.title = "Already installed"; a.message = "A script named BusyNess already exists, so nothing was changed. Use its Check for updates instead." }
+else { fm.writeString(path, code); a.title = "Installed"; a.message = "Open the BusyNess script to set it up. You can delete this installer." }
+await a.present()`
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+const hl = src => src.replace(/("[^"]*")|\b(const|let|await|new|if|else|try|catch|throw)\b|\b(Request|FileManager|Alert|Error)\b/g,
+  (m, s, k, f) => s ? `\u0001s${s}\u0002` : k ? `\u0001k${k}\u0002` : `\u0001f${f}\u0002`)
+const highlighted = esc(hl(INSTALLER)).replace(/\u0001(\w)/g, '<span class="$1">').replace(/\u0002/g, "</span>")
+
+const KB = `<div class="kb" id="kb"><div class="sug"><span>“Rancho”</span><span>Rancho</span><span>Ranch</span></div>
+${["qwertyuiop", "asdfghjkl", "zxcvbnm"].map((r, i) => `<div class="row">${i === 2 ? '<div class="ky w">⇧</div>' : ""}${[...r].map(c => `<div class="ky">${c}</div>`).join("")}${i === 2 ? '<div class="ky w">⌫</div>' : ""}</div>`).join("")}
+<div class="row"><div class="ky w" style="width:90px;font-size:16px">123</div><div class="ky sp">space</div><div class="ky rt">search</div></div></div>`
+
+const PG = `<header><div class="mark"><svg width="26" height="26" viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="9" rx="1.5" fill="#8E8E93"/><rect x="13.5" y="7" width="5" height="19" rx="1.5" fill="#FF5A79"/><rect x="22" y="12" width="5" height="14" rx="1.5" fill="#8E8E93"/></svg></div><h1>BusyNess Widget</h1></header>
+<p class="lede">See how busy your gym, café or store is right now, from Google's Popular times, right on your iPhone Home Screen. Free and open source. Setup takes about two minutes, all on your phone.</p>
+<div id="pgw" style="height:170px;margin-bottom:28px">${widgetHTML()}</div>
+<ol>
+ <li><div class="n">1</div><div><h2>Get Scriptable</h2><p>The free app that runs the widget. Skip this if you have it.</p>
+   <div class="pbtn"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Get it on the App Store</div></div></li>
+ <li><div class="n">2</div><div><h2>Copy the installer</h2><p>A few lines that download BusyNess from GitHub into Scriptable.</p>
+   <div class="pbtn primary" id="copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg><span>Copy installer</span></div>
+   <p class="hint" id="hint">Now open Scriptable in step 3.</p></div></li>
+ <li><div class="n">3</div><div><h2>Paste it into a new script</h2><p>This opens Scriptable with a new, empty script. Tap in it, paste, then tap the play button at the bottom right.</p>
+   <div class="pbtn" id="openS"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>Open Scriptable</div></div></li>
+ <li><div class="n">4</div><div><h2>Run BusyNess</h2><p>A script named BusyNess appears in your list.</p></div></li>
+</ol>`
+
+const sfbar = host => `<div class="sfbar"><div class="btn2"><svg width="11" height="18" viewBox="0 0 11 18"><path d="M9 2 2 9l7 7" fill="none" stroke="#1C1C1E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="pill"><svg width="11" height="14" viewBox="0 0 11 14"><rect x="1" y="6" width="9" height="7" rx="1.5" fill="#6E6E73"/><path d="M3 6V4.5a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="#6E6E73" stroke-width="1.5"/></svg>${host}</div>
+  <div class="btn2"><svg width="18" height="4" viewBox="0 0 18 4"><circle cx="2" cy="2" r="2" fill="#1C1C1E"/><circle cx="9" cy="2" r="2" fill="#1C1C1E"/><circle cx="16" cy="2" r="2" fill="#1C1C1E"/></svg></div></div>`
+
+const COPYICON = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1C1C1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg>`
+const CHART = `<svg class="gl" viewBox="0 0 30 30"><circle cx="15" cy="15" r="15" fill="rgba(255,255,255,.25)"/><rect x="8" y="15" width="3.4" height="7" rx="1" fill="#fff"/><rect x="13.3" y="8" width="3.4" height="14" rx="1" fill="#fff"/><rect x="18.6" y="12" width="3.4" height="10" rx="1" fill="#fff"/></svg>`
+const CODE = `<svg class="gl" viewBox="0 0 30 30"><circle cx="15" cy="15" r="15" fill="rgba(255,255,255,.25)"/><path d="M12 10l-5 5 5 5M18 10l5 5-5 5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+
+const HOMECOLORS = ["#6E8FD8","#E3A54A","#5BB57A","#D9706E","#9A7AD1","#5AAFC8","#D8B84A","#C98A5A","#7A86A8","#B86F9C","#6FB0A0","#8F9FB8","#D4846F","#7C9BD1","#A8C06A","#B07ED0"]
+const homeIcons = HOMECOLORS.map((c, i) => `<div class="ico" data-r="${Math.floor(i / 4)}" data-c="${i % 4}"><div class="sq" style="background:linear-gradient(160deg,${c},${c}CC)"></div><div class="lb" style="width:${30 + (i * 13) % 22}px"></div></div>`).join("")
+
+// ================= build layers =================
+$("#layers").innerHTML = `
+<div class="L ls" id="Lls">${sb(false)}
+  <div class="top"><span>⚙︎</span><span style="font-size:28px;font-weight:300">+</span></div>
+  <h1>Scripts</h1>
+  <div class="srch"><svg width="15" height="15" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m11 11 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Search</div>
+  <div class="grid">
+    <div class="tile" id="tBusy" style="background:#F0508A">${CHART}<span class="more">···</span><b>BusyNess</b></div>
+    <div class="tile" style="background:#5C7FD6">${CODE}<span class="more">···</span><b>Untitled Script</b></div>
+  </div>
+  <div class="dim" id="dL"></div>
+  ${alertHTML("aWelcome", "Welcome to BusyNess", "This widget shows how busy a place is right now, using Google's Popular times.<br><br>It needs a free Apify account. Apify fetches the data for you. The free plan includes $5 a month, and this widget is capped to stay under it.<br><br>Setup takes about 2 minutes.", ["Get started", "I already have a token", "Later"], { bold: 2 })}
+  ${alertHTML("aS1", "Step 1 of 3 · Create an Apify account", "This opens Apify in Safari. Sign up with email or Google. No credit card is needed for the free plan.<br><br>If Apify emails you a link to verify your address, open it, then come back to Scriptable.", ["Open Apify"])}
+  ${alertHTML("aS1b", "Step 1 of 3 · Create an Apify account", "When your Apify account is ready, tap Next.", ["Next"])}
+  ${alertHTML("aS2", "Step 2 of 3 · Copy your API token", "This opens your Apify token page in Safari. Log in if it asks. Find “Personal API tokens” and tap the copy icon next to your token. It starts with apify_api_.<br><br>Then come back to Scriptable.", ["Open token page"])}
+  ${alertHTML("aS2b", "Step 2 of 3 · Copy your API token", "Copied your token? Tap Next.", ["Next"])}
+  ${alertHTML("aS3", "Step 3 of 3 · Paste your token", "Found a token on your clipboard.<br><br>It's saved only in this iPhone's Keychain and is sent only to Apify.", ["Save", "Cancel"], { bold: 1, field: `<div class="al-f"><span class="dots">●●●●●●●●●●●●●●●●●●●●●●●●●●</span></div>` })}
+  ${alertHTML("aSaved", "Token saved", "Connected to Apify as you.", ["OK"])}
+  ${alertHTML("aChoose", "Choose a place", "Search like you would in Google Maps: name and area, e.g. “Planet Fitness Poway”. You can also paste a Google Maps link.<br><br>Not every place has Popular times on Google.", ["Search", "Cancel"], { bold: 1, field: `<div class="al-f" id="fChoose"><span class="ph" id="phC">Name and area</span><span id="txC"></span><i class="caret" id="crC"></i></div>` })}
+  <div class="sh" id="sWhich"><div class="grp"><div class="hd"><b>Which one?</b><span>Results for “TG The Gym Rancho Bernardo”</span></div>
+    <div class="op" id="opPick">TG The Gym — Rancho Bernardo, San Diego</div><div class="op">Search again</div></div><div class="cn">Cancel</div></div>
+  ${KB}
+  <div class="pv" id="pv"><span class="cl">Close</span>${widgetHTML()}</div>
+</div>
+
+<div class="L ed" id="Led">${sb(false)}
+  <div class="nav"><span class="dn" id="eDone">Done</span><span class="ti">Untitled Script</span><span style="width:40px"></span></div>
+  <pre id="code"><span class="ecaret" id="ecaret"></span></pre>
+  <div class="tb"><div class="g"><span>⌘</span><span>{ }</span><span>☰</span></div>
+    <svg id="play" width="26" height="26" viewBox="0 0 26 26"><path d="M7 4.5v17a1 1 0 0 0 1.5.9l14-8.5a1 1 0 0 0 0-1.8l-14-8.5A1 1 0 0 0 7 4.5z" fill="#007AFF"/></svg></div>
+  <div class="paste" id="paste">Paste</div>
+  <div class="dim" id="dE"></div>
+  ${alertHTML("aInst", "Installed", "Open the BusyNess script to set it up. You can delete this installer.", ["OK"])}
+  <div class="homebar"></div>
+</div>
+
+<div class="L saf" id="Lsi">${sb(false)}
+  <div class="pgwrap"><div class="pg" id="pg">${PG}</div></div>
+  ${sfbar("bigeuro.github.io")}
+  <div class="dim" id="dO"></div>
+  ${alertHTML("aOpen", "Open in “Scriptable”?", "", ["Cancel", "Open"], { bold: 1 })}
+  <div class="homebar"></div>
+</div>
+
+<div class="L saf" id="Lsu">${sb(false, true)}
+  <div class="ap"><div id="suForm"><h2>Create your account</h2><div class="sub">Free plan · No credit card needed</div>
+    <div class="bt gh" id="gBtn"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7.5" fill="none" stroke="#1C1C1E" stroke-width="1.6"/><path d="M9 9h6" stroke="#1C1C1E" stroke-width="1.6"/></svg>Continue with Google</div>
+    <div class="or">or</div><div class="in">Email</div><div class="in">Password</div><div class="bt dk">Sign up</div></div>
+    <div class="ok" id="suOk"><div class="ck"><svg width="30" height="30" viewBox="0 0 30 30"><path d="m8 15.5 5 5 9.5-10" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <b>Your account is ready</b><span>Free plan · $5 of usage every month</span></div></div>
+  ${sfbar("console.apify.com")}
+  <div class="homebar"></div>
+</div>
+
+<div class="L saf" id="Ltk">${sb(false, true)}
+  <div class="ap"><div class="crumb">Settings</div><h2>API &amp; Integrations</h2>
+    <div class="sec">Personal API tokens</div>
+    <div class="card"><div class="r1">Default token<span>Created today</span></div>
+      <div class="tok"><code>apify_api_••••••••••••••••</code><div class="cp" id="cpy">${COPYICON}</div></div></div></div>
+  <div class="toast" id="toast"><svg width="16" height="16" viewBox="0 0 16 16"><path d="m3 8.5 3 3 7-7" fill="none" stroke="#34C759" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Copied to clipboard</div>
+  ${sfbar("console.apify.com")}
+  <div class="homebar"></div>
+</div>
+
+<div class="L hm" id="Lhm">${sb(true)}
+  <div class="hbtn" id="plus">+</div><div class="hbtn" id="hdone">Done</div>
+  <div id="icons">${homeIcons}</div>
+  <div class="hw" id="hw"><div class="ph" id="hwPh" style="position:absolute;inset:0">Select script in widget configurator</div><div id="hwReal" style="position:absolute;inset:0;opacity:0">${widgetHTML()}</div></div>
+  <div class="dock">${["#5BB57A","#6E8FD8","#E3A54A","#9A7AD1"].map(c => `<div class="sq" style="background:linear-gradient(160deg,${c},${c}CC)"></div>`).join("")}</div>
+  <div class="hdim" id="hdim"></div>
+  <div class="cfg" id="cfg"><div class="r" id="rScript">Script<span id="vScript">Choose</span></div><div class="r" id="rWI">When Interacting<span id="vWI">Open App</span></div><div class="r">Parameter<span class="g">Text</span></div></div>
+  <div class="gal" id="gal"><div class="gb"></div>
+    <div class="pgA" id="galA"><div class="sr">Search Widgets</div><div class="lst">
+      ${["#E3A54A", "#5BB57A"].map(c => `<div class="row"><div class="ri" style="background:${c}"></div><div class="rb" style="width:110px"></div></div>`).join("")}
+      <div class="row" id="rowS"><div class="ri" style="background:#1C1C1E;display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 30 30"><path d="M11 9l-6 6 6 6M19 9l6 6-6 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Scriptable</div>
+      ${["#9A7AD1", "#D9706E", "#5AAFC8"].map(c => `<div class="row"><div class="ri" style="background:${c}"></div><div class="rb" style="width:${80 + c.length * 4}px"></div></div>`).join("")}
+    </div></div>
+    <div class="pgB" id="galB"><h3>Scriptable</h3><p>Run your scripts in a widget.</p>
+      <div class="ph" style="display:grid">Select script in widget configurator</div>
+      <div class="dots"><i></i><i class="on"></i><i></i></div>
+      <div class="add" id="addW"><span style="font-size:22px;line-height:0">+</span> Add Widget</div></div>
+  </div>
+  <div class="homebar lt"></div>
+</div>`
+$("#code").insertAdjacentHTML("afterbegin", `<span id="codeTxt" style="opacity:0">${highlighted}</span>`)
+
+// captions
+const CAPS = [
+  [0, 5.3, "Step 1 of 5", "Copy the installer", "Open the install page on your iPhone and tap Copy installer."],
+  [5.3, 13.0, "Step 2 of 5", "Paste it into Scriptable", "Tap Open Scriptable, paste into the new script and tap ▶. A BusyNess script appears."],
+  [13.0, 27.4, "Step 3 of 5", "Connect a free Apify account", "BusyNess opens Apify in Safari. Sign up, copy your token and come back. It finds the token for you."],
+  [27.4, 33.8, "Step 4 of 5", "Choose your place", "Search by name and area, then pick the right match."],
+  [33.8, 42.2, "Step 5 of 5", "Add the widget", "Long-press the Home Screen, tap +, add Scriptable, then set Script to BusyNess."],
+  [42.2, DURATION + 1, "Done", "Live busyness on your Home Screen", "About two minutes, all on your iPhone. Free and open source."],
+]
+$("#caps").innerHTML = CAPS.map((c, i) => `<div class="cap" id="cap${i}"><div class="k">${c[2]}</div><h1>${c[3]}</h1><p>${c[4]}</p></div>`).join("")
+$("#prog").innerHTML = CAPS.slice(0, 5).map(() => "<i><b></b></i>").join("")
+
+// home icon layout
+const icoEls = [...document.querySelectorAll("#icons .ico")]
+const colX = c => 27 + c * (64 + 27.67)
+
+// measured scroll targets on the install page
+const pgEl = $("#pg")
+const offTop = el => { let y = 0; while (el && el !== pgEl) { y += el.offsetTop; el = el.offsetParent } return y }
+const SCROLL1 = Math.max(0, offTop($("#copy")) + 25 - 470)
+const SCROLL2 = Math.max(0, offTop($("#openS")) + 25 - 560)
+
+// ================= timeline =================
+// taps: time of press, target (selector or [x,y] in screen points), optional hold
+const TAPS = [
+  [2.6, "#copy"], [5.5, "#openS"], [6.45, "#aOpen .al-x[data-i='1']"],
+  [7.65, [150, 150]], [8.3, "#paste"], [9.4, "#play"], [10.85, "#aInst .al-x"], [11.45, "#eDone"],
+  [12.75, "#tBusy"], [14.2, "#aWelcome .al-x[data-i='0']"], [15.6, "#aS1 .al-x"],
+  [17.25, "#gBtn"], [18.4, "#Lsu .tm.back"], [19.65, "#aS1b .al-x"], [21.05, "#aS2 .al-x"],
+  [22.3, "#cpy"], [23.45, "#Ltk .tm.back"], [24.55, "#aS2b .al-x"], [25.85, "#aS3 .al-x[data-i='0']"],
+  [27.1, "#aSaved .al-x"], [27.95, "#fChoose"], [29.75, "#kb .ky.rt"], [31.55, "#opPick"],
+  [34.7, [200, 650], .75], [35.95, "#plus"], [37.0, "#rowS"], [38.05, "#addW"],
+  [39.3, "#hw"], [39.85, "#rScript"], [40.3, "#rWI"], [40.85, [196, 700]], [41.35, "#hdone"],
+]
+
+function layer(id, t, a, b, fi = .4, fo = .35, mode = "zoom") {
+  const el = document.getElementById(id)
+  if (t < a || t > b) { el.style.display = "none"; return 0 }
+  el.style.display = ""
+  const pin = fi ? eo(seg(t, a, a + fi)) : 1, pout = fo ? seg(t, b - fo, b) : 0
+  el.style.visibility = "visible"
+  el.style.opacity = Math.min(pin, 1 - eio(pout))
+  let sc = 1, ty = 0
+  if (mode === "zoom") sc = (pin < 1 ? .94 + .06 * pin : 1) * (pout > 0 ? 1 + .05 * eio(pout) : 1)
+  if (mode === "home") sc = pin < 1 ? 1.08 - .08 * pin : 1
+  if (mode === "sheet") { ty = pout > 0 ? 852 * eio(pout) : 0; el.style.opacity = pin }
+  el.style.transform = `translateY(${ty}px) scale(${sc})`
+  return 1
+}
+function alertAt(id, t, a, b, instant) {
+  const el = document.getElementById(id)
+  if (t < a || t > b) { el.style.visibility = "hidden"; el.style.opacity = 0; return 0 }
+  const pin = instant ? 1 : eo(seg(t, a, a + .28)), pout = seg(t, b - .2, b)
+  const o = Math.min(pin, 1 - pout)
+  el.style.visibility = "visible"; el.style.opacity = o
+  const lift = el._lift || 0
+  el.style.transform = `translateY(calc(-50% - ${lift}px)) scale(${1.12 - .12 * pin})`
+  return o
+}
+function vis(el, o, tr) { el.style.opacity = o; el.style.visibility = o > .001 ? "visible" : "hidden"; if (tr !== undefined) el.style.transform = tr }
+function bars(root, p) {
+  root.querySelectorAll(".bars i").forEach((b, i) => {
+    const q = eo(seg(p, i * .025, i * .025 + .5))
+    b.style.transform = `scaleY(${.12 + .88 * q})`; b.style.opacity = .35 + .65 * q
+  })
+}
+function rel(el) {
+  const r = el.getBoundingClientRect(), s = $("#screen").getBoundingClientRect()
+  return [(r.left + r.width / 2 - s.left) / S, (r.top + r.height / 2 - s.top) / S]
+}
+
+function render(t) {
+  // ---- captions ----
+  CAPS.forEach((c, i) => {
+    const el = document.getElementById("cap" + i)
+    const pin = c[0] === 0 ? 1 : eo(seg(t, c[0], c[0] + .5)), pout = seg(t, c[1] - .3, c[1])
+    const o = t < c[0] || t > c[1] ? 0 : Math.min(pin, 1 - pout)
+    vis(el, o, `translateY(${(1 - pin) * 14 - pout * 8}px)`)
+  })
+  document.querySelectorAll("#prog b").forEach((b, i) => { b.style.width = (seg(t, CAPS[i][0], CAPS[i][1]) * 100) + "%" })
+
+  // ---- Safari: install page ----
+  if (layer("Lsi", t, 0, 7.15, 0, .4)) {
+    const s = SCROLL1 * eio(seg(t, 1.2, 2.1)) + (SCROLL2 - SCROLL1) * eio(seg(t, 4.0, 4.8))
+    pgEl.style.transform = `translateY(${-s}px)`
+    bars($("#pgw"), seg(t, .1, 1.3))
+    const copied = t >= 2.7
+    $("#copy").className = "pbtn " + (copied && t < 5.6 ? "done" : "primary")
+    $("#copy span").textContent = copied && t < 5.6 ? "Copied" : "Copy installer"
+    $("#hint").style.height = copied ? (20 * eo(seg(t, 2.75, 3.05))) + "px" : "0px"
+    const o = alertAt("aOpen", t, 5.8, 6.7)
+    $("#dO").style.opacity = o
+  }
+
+  // ---- Scriptable editor ----
+  if (layer("Led", t, 6.75, 11.95, 0, .45, "sheet")) {
+    vis($("#paste"), t > 7.8 && t < 8.4 ? eo(seg(t, 7.8, 7.95)) : 0)
+    $("#paste").style.left = "112px"; $("#paste").style.top = "100px"
+    const pasted = t >= 8.38
+    $("#codeTxt").style.display = pasted ? "" : "none"
+    $("#codeTxt").style.opacity = pasted ? eo(seg(t, 8.38, 8.5)) : 0
+    $("#ecaret").style.opacity = t > 7.7 && Math.floor(t * 2.2) % 2 === 0 ? 1 : 0
+    $("#dE").style.opacity = alertAt("aInst", t, 9.7, 11.15)
+  }
+
+  // ---- Scriptable list + script alerts ----
+  if (layer("Lls", t, 11.4, 34.3, 0, .4)) {
+    const dim = t < 13.1 ? 0 : t < 32.1 ? eo(seg(t, 13.1, 13.35)) : 1 - seg(t, 32.0, 32.3)
+    $("#dL").style.opacity = dim
+    alertAt("aWelcome", t, 13.1, 14.5)
+    alertAt("aS1", t, 14.55, 15.95)
+    alertAt("aS1b", t, 18.5, 19.95, true)
+    alertAt("aS2", t, 20.0, 21.4)
+    alertAt("aS2b", t, 23.5, 24.85, true)
+    alertAt("aS3", t, 24.9, 26.15)
+    alertAt("aSaved", t, 26.2, 27.4)
+    // choose a place + keyboard
+    const kbIn = eo(seg(t, 27.95, 28.25)), kbOut = eio(seg(t, 29.85, 30.15))
+    const kb = kbIn * (1 - kbOut)
+    $("#kb").style.transform = `translateY(${(1 - kb) * 100}%)`
+    $("#aChoose")._lift = 140 * kb
+    alertAt("aChoose", t, 27.45, 30.0)
+    const q = "TG The Gym Rancho Bernardo"
+    const n = Math.round(q.length * seg(t, 28.2, 29.4))
+    $("#txC").textContent = q.slice(0, n); $("#phC").style.display = n ? "none" : ""
+    $("#crC").style.opacity = t > 28 && t < 29.9 && (Math.floor(t * 2.4) % 2 === 0 || (t > 28.2 && t < 29.45)) ? 1 : 0
+    // results sheet
+    const sh = $("#sWhich")
+    if (t > 30.35 && t < 32.0) {
+      const pin = eo(seg(t, 30.35, 30.7)), pout = eio(seg(t, 31.75, 32.0))
+      vis(sh, 1, `translateY(${(1 - pin) * 420 + pout * 420}px)`)
+    } else vis(sh, 0)
+    // widget preview
+    const pv = $("#pv")
+    if (t > 32.05 && t < 34.3) { vis(pv, eo(seg(t, 32.05, 32.35))); bars(pv, seg(t, 32.2, 33.3)) } else vis(pv, 0)
+  }
+
+  // ---- Safari: Apify sign-up ----
+  if (layer("Lsu", t, 15.85, 18.85, .4, .35)) {
+    const ok = eo(seg(t, 17.45, 17.75))
+    $("#suForm").style.opacity = 1 - ok
+    $("#suOk").style.opacity = ok; $("#suOk").style.transform = `translateY(${(1 - ok) * 10}px)`
+  }
+
+  // ---- Safari: token page ----
+  if (layer("Ltk", t, 21.1, 23.85, .4, .35)) {
+    const o = t < 22.4 ? 0 : Math.min(eo(seg(t, 22.4, 22.6)), 1 - seg(t, 23.1, 23.3))
+    $("#toast").style.opacity = o
+    $("#toast").style.transform = `translateX(-50%) translateY(${(1 - eo(seg(t, 22.4, 22.6))) * 12}px)`
+  }
+
+  // ---- Home Screen ----
+  if (layer("Lhm", t, 33.9, DURATION + 1, .5, 0, "home")) {
+    const jig = t > 35.3 && t < 41.5
+    const jigIn = eo(seg(t, 35.3, 35.6)) * (1 - eo(seg(t, 41.4, 41.6)))
+    const placed = eo(seg(t, 38.35, 38.8))
+    icoEls.forEach((el, i) => {
+      const r = +el.dataset.r, c = +el.dataset.c
+      const y = 100 + r * 94 + 188 * placed
+      const rot = jig ? Math.sin(t * 26 + i * 1.7) * 1.6 * jigIn : 0
+      el.style.left = colX(c) + "px"; el.style.top = y + "px"; el.style.transform = `rotate(${rot}deg)`
+    })
+    vis($("#plus"), jigIn); vis($("#hdone"), jigIn)
+    // gallery sheet
+    const gin = eo(seg(t, 36.05, 36.45)), gout = eio(seg(t, 38.1, 38.4))
+    $("#gal").style.transform = `translateY(${(1 - gin) * 105 + gout * 105}%)`
+    const toB = eio(seg(t, 37.1, 37.4))
+    $("#galA").style.transform = `translateX(${-toB * 100}%)`; $("#galA").style.opacity = 1 - toB
+    $("#galB").style.transform = `translateX(${(1 - toB) * 100}%)`
+    $("#hdim").style.opacity = .7 * (gin - gout) + Math.min(eo(seg(t, 39.4, 39.6)), 1 - seg(t, 40.85, 41.05)) * (t > 39.4 && t < 41.05 ? 1 : 0)
+    // widget
+    const hw = $("#hw")
+    const wrot = jig ? Math.sin(t * 26 + 4) * 1.1 * jigIn : 0
+    hw.style.opacity = placed
+    hw.style.transform = `scale(${1.06 - .06 * placed}) rotate(${wrot}deg)`
+    hw.style.zIndex = t > 39.3 && t < 41.05 ? 12 : 1
+    const real = eo(seg(t, 40.95, 41.25))
+    $("#hwPh").style.opacity = 1 - real; $("#hwReal").style.opacity = real
+    bars($("#hwReal"), seg(t, 41.05, 42.2))
+    // config popover
+    const cf = $("#cfg")
+    if (t > 39.4 && t < 41.0) { const pin = eo(seg(t, 39.4, 39.65)), pout = seg(t, 40.8, 41.0); vis(cf, Math.min(pin, 1 - pout), `scale(${.92 + .08 * pin})`) } else vis(cf, 0)
+    $("#vScript").textContent = t > 40.0 ? "BusyNess" : "Choose"
+    $("#vWI").textContent = t > 40.45 ? "Open URL" : "Open App"
+  }
+
+  // ---- finger ----
+  const f = $("#finger"), rp = $("#ripple")
+  let shown = false
+  for (const [tp, target, hold = 0] of TAPS) {
+    if (t < tp - .38 || t > tp + hold + .32) continue
+    const el = typeof target === "string" ? document.querySelector(target) : null
+    const [x, y] = el ? rel(el) : target
+    const pin = eo(seg(t, tp - .38, tp - .12)), pout = seg(t, tp + hold + .1, tp + hold + .32)
+    const press = t >= tp - .04 && t <= tp + hold + .1 ? .82 : 1
+    f.style.left = x + "px"; f.style.top = y + "px"
+    f.style.opacity = Math.min(pin, 1 - pout); f.style.transform = `scale(${press})`
+    const rpp = seg(t, tp, tp + .42)
+    rp.style.left = x + "px"; rp.style.top = y + "px"
+    rp.style.opacity = t >= tp ? .9 * (1 - rpp) : 0; rp.style.transform = `scale(${.6 + 1.3 * eo(rpp)})`
+    shown = true; break
+  }
+  if (!shown) { f.style.opacity = 0; rp.style.opacity = 0 }
+}
+
+window.renderAt = t => { render(t); return true }
+window.DURATION = DURATION
+const qt = new URLSearchParams(location.search).get("t")
+if (qt !== null) render(+qt)
+else { const t0 = performance.now(); const loop = () => { render(((performance.now() - t0) / 1000) % DURATION); requestAnimationFrame(loop) }; loop() }
+</script>
+</body>
+</html>

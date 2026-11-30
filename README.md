@@ -22,6 +22,8 @@ It's a single [Scriptable](https://scriptable.app) script, free and open source.
 
 You need an iPhone with **Scriptable** ([App Store](https://apps.apple.com/app/scriptable/id1405459188), free). Everything happens on the phone, so you don't need a computer.
 
+<img src="docs/media/install-demo.gif" alt="Animated walkthrough: copy the installer, paste it into Scriptable, connect a free Apify account, choose a place, and add the widget to the Home Screen" width="480" height="480">
+
 ### Option A: install page (easiest)
 
 On your iPhone, open **[bigeuro.github.io/BusyNess-Widget](https://bigeuro.github.io/BusyNess-Widget/)**. It has buttons to copy the installer and open Scriptable.
