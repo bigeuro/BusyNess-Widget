@@ -20,9 +20,17 @@ It's a single [Scriptable](https://scriptable.app) script, free and open source.
 
 ## Install
 
-You need an iPhone with **Scriptable** ([App Store](https://apps.apple.com/app/scriptable/id1405459188), free).
+You need an iPhone with **Scriptable** ([App Store](https://apps.apple.com/app/scriptable/id1405459188), free). Everything happens on the phone, so you don't need a computer.
 
-### Option A: installer (easiest)
+### Option A: install page (easiest)
+
+On your iPhone, open **[bigeuro.github.io/BusyNess-Widget](https://bigeuro.github.io/BusyNess-Widget/)**. It has buttons to copy the installer and open Scriptable.
+
+Reading this on a computer? Scan this with your iPhone camera to open the install page there:
+
+<img src="docs/qr.svg" alt="QR code for the install page" width="160" height="160">
+
+### Option B: installer by hand
 
 1. Open Scriptable and tap **+** to make a new script.
 2. Paste this in and tap ▶:
@@ -42,7 +50,7 @@ You need an iPhone with **Scriptable** ([App Store](https://apps.apple.com/app/s
 
 3. A **BusyNess** script appears in your list. You can delete the installer.
 
-### Option B: copy and paste
+### Option C: copy the whole script
 
 Open [`BusyNess.js`](BusyNess.js), tap **Raw**, and copy all of it. In Scriptable, tap **+**, paste, and name the script **BusyNess**.
 
@@ -50,8 +58,8 @@ Open [`BusyNess.js`](BusyNess.js), tap **Raw**, and copy all of it. In Scriptabl
 
 Run **BusyNess** in Scriptable. It walks you through three steps:
 
-1. **Create a free Apify account.** It opens the Apify sign-up page. No credit card is needed.
-2. **Copy your Apify API token.** It opens the token page. Tap the copy icon next to your token.
+1. **Create a free Apify account.** It opens the Apify sign-up page in Safari. No credit card is needed. If Apify emails you a verification link, open it, then switch back to Scriptable.
+2. **Copy your Apify API token.** It opens the token page in Safari, where you're still logged in. Tap the copy icon next to your token, then switch back to Scriptable.
 3. **Paste the token.** The script finds it on your clipboard, checks it with Apify, saves it in your iPhone's Keychain and clears it from the clipboard.
 
 Then **choose a place**: search by name and area (e.g. `Planet Fitness Poway`), or paste a Google Maps link, and pick the right match.

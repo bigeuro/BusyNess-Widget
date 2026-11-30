@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Install BusyNess Widget</title>
+<meta name="description" content="Install the BusyNess Widget on your iPhone in about two minutes, all from your phone.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E0E10" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231C1C1E'/%3E%3Crect x='7' y='17' width='4' height='8' rx='1.5' fill='%238E8E93'/%3E%3Crect x='14' y='9' width='4' height='16' rx='1.5' fill='%23FF5A79'/%3E%3Crect x='21' y='13' width='4' height='12' rx='1.5' fill='%238E8E93'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#F2F2F7;--surface:#FFFFFF;--text:#1C1C1E;--text-2:#5B5B60;--line:rgba(60,60,67,.16);
+  --coral:#FF5A79;--coral-ink:#C2304F;--on-coral:#1C1C1E;--green:#248A3D;--bar:rgba(142,142,147,.42);
+  --widget:#1C1C1E;--widget-text:#FFFFFF;--widget-2:#A1A1A6;
+  --r:14px;--ease:cubic-bezier(.16,1,.3,1);
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0E0E10;--surface:#1C1C1E;--text:#F2F2F7;--text-2:#A1A1A6;--line:rgba(235,235,245,.14);
+    --coral-ink:#FF8099;--green:#34C759;--widget:#2C2C2E}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+  padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));caret-color:var(--coral)}
+::selection{background:rgba(255,90,121,.3)}
+a{color:var(--coral-ink);text-underline-offset:3px;text-decoration-thickness:1px}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px;border-radius:10px}
+.wrap{max-width:440px;margin:0 auto}
+.icon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+header{display:flex;align-items:center;gap:12px;margin:8px 0 18px}
+.mark{width:44px;height:44px;border-radius:11px;background:var(--widget);display:grid;place-items:center;flex:none}
+h1{font-size:26px;line-height:1.15;letter-spacing:-.02em;margin:0;font-weight:700}
+.lede{color:var(--text-2);margin:0 0 22px;text-wrap:pretty}
+
+.widget{background:var(--widget);color:var(--widget-text);border-radius:22px;padding:16px;height:170px;display:flex;flex-direction:column;margin:0 0 28px;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+.w-head{display:flex;justify-content:space-between;gap:8px}
+.w-name{font-size:12px;font-weight:600}.w-sub{font-size:11px;color:var(--widget-2)}
+.w-right{text-align:right}.w-tag{font-size:10px;font-weight:600;color:#FF5A79}.w-status{font-size:14px;font-weight:700;color:#34C759}
+.bars{flex:1;display:flex;align-items:flex-end;gap:2px;margin-top:10px;border-bottom:1px solid rgba(142,142,147,.3)}
+.bars i{flex:1;background:var(--bar);border-radius:2.5px 2.5px 0 0;height:var(--h);transform-origin:bottom;animation:grow .9s var(--ease) both;animation-delay:calc(var(--n) * 22ms)}
+.bars i.now{background:#FF5A79}
+.w-hours{display:flex;justify-content:space-between;font-size:9px;color:var(--widget-2);margin-top:3px}
+@keyframes grow{from{transform:scaleY(.15);opacity:.4}}
+@media (prefers-reduced-motion:reduce){.bars i{animation:none}}
+
+ol{list-style:none;margin:0;padding:0;counter-reset:s}
+li{counter-increment:s;display:grid;grid-template-columns:32px 1fr;column-gap:14px;padding:0 0 22px;position:relative}
+li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+li:not(:last-child)::after{content:"";position:absolute;left:15.5px;top:38px;bottom:6px;width:1px;background:var(--line)}
+h2{font-size:17px;font-weight:600;margin:4px 0 2px;line-height:1.3}
+li p{margin:0 0 12px;color:var(--text-2);font-size:15px;text-wrap:pretty}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;padding:12px 18px;border-radius:var(--r);border:1px solid var(--line);
+  background:var(--surface);color:var(--text);font-family:inherit;font-size:17px;font-weight:600;line-height:1.2;text-decoration:none;cursor:pointer;
+  transition:transform .2s var(--ease),background-color .2s var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--coral);border-color:transparent;color:var(--on-coral)}
+.btn.done{background:var(--green);color:#fff}
+@media (hover:hover){.btn:hover{filter:brightness(.97)}}
+.hint{font-size:13px;color:var(--text-2);margin:8px 0 0}.hint:empty{margin:0}
+
+details{margin:4px 0 26px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+summary{padding:14px 16px;font-weight:600;font-size:15px;cursor:pointer;list-style-position:inside}
+pre{margin:0;padding:0 16px 16px;overflow-x:auto;font:12px/1.55 ui-monospace,"SF Mono",Menlo,monospace;white-space:pre;color:var(--text)}
+
+.qr{display:none}
+footer{border-top:1px solid var(--line);padding-top:16px;font-size:14px;color:var(--text-2)}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:8px}
+
+@media (min-width:860px) and (hover:hover) and (pointer:fine){
+  body{padding:56px 40px}
+  .wrap{max-width:900px;display:grid;grid-template-columns:minmax(0,440px) 320px;column-gap:72px;align-items:start}
+  .wrap>*{grid-column:1}
+  .qr{display:block;grid-column:2;grid-row:1 / span 6;position:sticky;top:56px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px;text-align:center}
+  .qr img{width:220px;height:220px;display:block;margin:0 auto 16px;border-radius:8px}
+  .qr h2{font-size:19px;margin:0 0 6px}
+  .qr p{color:var(--text-2);font-size:15px;margin:0;text-wrap:pretty}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div class="mark" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="9" rx="1.5" fill="#8E8E93"/><rect x="13.5" y="7" width="5" height="19" rx="1.5" fill="#FF5A79"/><rect x="22" y="12" width="5" height="14" rx="1.5" fill="#8E8E93"/></svg>
+    </div>
+    <h1>BusyNess Widget</h1>
+  </header>
+  <p class="lede">See how busy your gym, café or store is right now, from Google's Popular times, right on your iPhone Home Screen. Free and open source. Setup takes about two minutes, all on your phone.</p>
+
+  <div class="widget" role="img" aria-label="Example widget: TG The Gym, live at 6:12 PM, busier than usual, with today's hourly chart.">
+    <div class="w-head">
+      <div><div class="w-name">TG The Gym</div><div class="w-sub">Rancho Bernardo</div></div>
+      <div class="w-right"><div class="w-tag">LIVE · 6:12 PM</div><div class="w-status" style="color:#FF3B30">Busier than usual</div></div>
+    </div>
+    <div class="bars" id="bars"></div>
+    <div class="w-hours"><span>6a</span><span>9a</span><span>12p</span><span>3p</span><span>6p</span><span>9p</span></div>
+  </div>
+
+  <ol>
+    <li>
+      <div>
+        <h2>Get Scriptable</h2>
+        <p>The free app that runs the widget. Skip this if you have it.</p>
+        <a class="btn" href="https://apps.apple.com/app/scriptable/id1405459188">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
+          Get it on the App Store
+        </a>
+      </div>
+    </li>
+    <li>
+      <div>
+        <h2>Copy the installer</h2>
+        <p>A few lines that download BusyNess from GitHub into Scriptable.</p>
+        <button class="btn primary" id="copy" type="button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg>
+          <span>Copy installer</span>
+        </button>
+        <p class="hint" id="copy-hint" aria-live="polite"></p>
+      </div>
+    </li>
+    <li>
+      <div>
+        <h2>Paste it into a new script</h2>
+        <p>This opens Scriptable with a new, empty script. Tap in it, paste, then tap the play button at the bottom right.</p>
+        <a class="btn" href="scriptable:///add">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>
+          Open Scriptable
+        </a>
+      </div>
+    </li>
+    <li>
+      <div>
+        <h2>Run BusyNess</h2>
+        <p>A script named BusyNess appears in your list. You can delete the installer. Open BusyNess and it walks you through a free Apify account, your token and your place, then shows how to add the widget.</p>
+      </div>
+    </li>
+  </ol>
+
+  <details>
+    <summary>Show the installer code</summary>
+<pre id="code">const url = "https://raw.githubusercontent.com/bigeuro/BusyNess-Widget/main/BusyNess.js"
+const req = new Request(url)
+const code = await req.loadString()
+if (req.response.statusCode !== 200 || !code.includes("BusyNess Widget")) throw new Error("Download failed. Try again later.")
+let fm; try { fm = FileManager.iCloud(); fm.documentsDirectory() } catch (e) { fm = FileManager.local() }
+const path = fm.joinPath(fm.documentsDirectory(), "BusyNess.js")
+const a = new Alert(); a.addAction("OK")
+if (fm.fileExists(path)) { a.title = "Already installed"; a.message = "A script named BusyNess already exists, so nothing was changed. Use its Check for updates instead." }
+else { fm.writeString(path, code); a.title = "Installed"; a.message = "Open the BusyNess script to set it up. You can delete this installer." }
+await a.present()</pre>
+  </details>
+
+  <aside class="qr">
+    <img src="qr.svg" alt="QR code linking to this install page" width="220" height="220">
+    <h2>Set it up on your iPhone</h2>
+    <p>Point your iPhone camera at this code to open this page there. Everything happens on the phone, so you don't need this computer.</p>
+  </aside>
+
+  <footer>
+    <nav>
+      <a href="https://github.com/bigeuro/BusyNess-Widget">Source on GitHub</a>
+      <a href="https://github.com/bigeuro/BusyNess-Widget/blob/main/docs/APIFY_SETUP.md">Apify setup help</a>
+      <a href="https://github.com/bigeuro/BusyNess-Widget#privacy">Privacy</a>
+    </nav>
+    Not affiliated with Google, Apify or Scriptable. MIT License.
+  </footer>
+</main>
+<script>
+(function () {
+  var v = [18,30,42,38,33,28,26,29,34,38,44,52,66,82,88,74,56,38,24], now = 13
+  var bars = document.getElementById("bars")
+  v.forEach(function (h, i) {
+    var b = document.createElement("i")
+    b.style.setProperty("--h", h + "%"); b.style.setProperty("--n", i)
+    if (i === now) b.className = "now"
+    bars.appendChild(b)
+  })
+
+  var btn = document.getElementById("copy"), label = btn.querySelector("span"), hint = document.getElementById("copy-hint")
+  var code = document.getElementById("code").textContent
+  function fallback() {
+    var t = document.createElement("textarea")
+    t.value = code; t.setAttribute("readonly", ""); t.style.position = "absolute"; t.style.left = "-9999px"
+    document.body.appendChild(t); t.select(); t.setSelectionRange(0, code.length)
+    var ok = false; try { ok = document.execCommand("copy") } catch (e) {}
+    document.body.removeChild(t); return ok
+  }
+  function done(ok) {
+    if (ok) {
+      btn.classList.add("done"); label.textContent = "Copied"
+      hint.textContent = "Now open Scriptable in step 3."
+      setTimeout(function () { btn.classList.remove("done"); label.textContent = "Copy installer" }, 2500)
+    } else {
+      hint.textContent = "Couldn't copy. Open “Show the installer code” below, then select and copy it."
+    }
+  }
+  btn.addEventListener("click", function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(function () { done(true) }, function () { done(fallback()) })
+    else done(fallback())
+  })
+})()
+</script>
+</body>
+</html>

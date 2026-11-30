@@ -2,11 +2,14 @@
 
 BusyNess uses [Apify](https://apify.com) to read Google's Popular times for you. You need your own free Apify account and its API token. The BusyNess script walks you through these steps when you first run it. This page covers the same steps in more detail.
 
+**Do it all on your iPhone.** The script opens the Apify pages in Safari, so you stay logged in from sign-up to the token page, and the token ends up on the phone's clipboard, where the script finds it. If you already signed up on a computer, just log in to Apify on your phone at step 2.
+
 ## 1. Create a free account
 
 1. Go to [console.apify.com/sign-up](https://console.apify.com/sign-up).
 2. Sign up with email, Google or GitHub.
-3. You're put on the **Free** plan, which includes **$5 of usage every month**. No credit card is needed.
+3. If Apify emails you a verification link, open it on the phone. It opens in Safari, the same place you signed up.
+4. You're put on the **Free** plan, which includes **$5 of usage every month**. No credit card is needed.
 
 ## 2. Copy your token
 
@@ -39,4 +42,5 @@ The token is saved in your iPhone's **Keychain**. It never leaves your phone exc
 | "Monthly run limit reached" | The script's monthly cap was hit. It starts again next month, or you can raise the cap in **Refresh & limits**. |
 | "Monthly usage hard limit exceeded" or a similar Apify message | Your Apify free credit is used up for the month. |
 | "No popular times on Google" | Google has no busyness data for this place. Try a bigger or busier place. |
+| The token page asks you to log in | Log in with the same account you signed up with. If you signed up with Google, tap "Sign in with Google". |
 | Stuck on "Loading…" | The Apify run is still going. The widget picks up the result on its next refresh, usually within 5 minutes. |

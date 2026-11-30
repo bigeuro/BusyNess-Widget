@@ -18,7 +18,7 @@
 // includes $5 of usage a month, and the script caps itself below that.
 // ─────────────────────────────────────────────────────────────
 
-const VERSION = "0.1.4" // beta until 1.0.0; see CHANGELOG.md
+const VERSION = "0.1.5" // beta until 1.0.0; see CHANGELOG.md
 const REPO = "bigeuro/BusyNess-Widget"
 const RAW_URL = `https://raw.githubusercontent.com/${REPO}/main/BusyNess.js`
 const REPO_URL = `https://github.com/${REPO}`
@@ -669,8 +669,12 @@ async function onboarding() {
   if (i === 2 || i === -1) return false
   if (i === 0) {
     await info("Step 1 of 3 · Create an Apify account",
-      "Sign up with email or Google. No credit card is needed for the free plan.\n\nClose the page when you're done.", ["Open Apify"])
-    await Safari.openInApp(APIFY_SIGNUP, false)
+      "This opens Apify in Safari. Sign up with email or Google. No credit card is needed for the free plan.\n\n" +
+      "If Apify emails you a link to verify your address, open it, then come back to Scriptable.", ["Open Apify"])
+    // Real Safari, not the in-app browser, so the login from sign-up and email
+    // verification carries over to the token page in step 2.
+    Safari.open(APIFY_SIGNUP)
+    await info("Step 1 of 3 · Create an Apify account", "When your Apify account is ready, tap Next.", ["Next"])
   }
   return await askApiKey(true)
 }
@@ -678,9 +682,10 @@ async function onboarding() {
 async function askApiKey(guided) {
   if (guided) {
     await info("Step 2 of 3 · Copy your API token",
-      "On the next page, find \"Personal API tokens\" and tap the copy icon next to your token. It starts with apify_api_.\n\n" +
-      "Close the page when it's copied.", ["Open token page"])
-    await Safari.openInApp(APIFY_TOKEN_PAGE, false)
+      "This opens your Apify token page in Safari. Log in if it asks. Find \"Personal API tokens\" and tap the copy icon next to your token. It starts with apify_api_.\n\n" +
+      "Then come back to Scriptable.", ["Open token page"])
+    Safari.open(APIFY_TOKEN_PAGE)
+    await info("Step 2 of 3 · Copy your API token", "Copied your token? Tap Next.", ["Next"])
   }
   while (true) {
     const clip = guided ? (Pasteboard.paste() || "").trim() : ""
@@ -695,7 +700,7 @@ async function askApiKey(guided) {
     a.addCancelAction("Cancel")
     const r = await a.present()
     if (r === -1) return false
-    if (!guided && r === 1) { await Safari.openInApp(APIFY_TOKEN_PAGE, false); continue }
+    if (!guided && r === 1) { Safari.open(APIFY_TOKEN_PAGE); continue }
     const v = a.textFieldValue(0).trim()
     if (!v) continue
     const old = hasKey() ? Keychain.get(KEY_API) : null

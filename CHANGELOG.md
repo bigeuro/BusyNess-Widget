@@ -4,6 +4,13 @@ BusyNess Widget is in beta. Versions are 0.1.x until the first stable release, 1
 
 > **Renumbered on 2026-11-27.** The first beta releases were numbered 1.0.0 to 1.1.2 by mistake. They're listed below under their beta numbers. If your copy says 1.x, **Check for updates** won't offer 0.1.3, because it only installs higher numbers. Reinstall once with the installer in the README. Your token, places and settings are kept.
 
+## 0.1.5 · 2026-11-30
+
+Set up entirely on your iPhone, with no computer needed.
+
+- **New:** an install page at [bigeuro.github.io/BusyNess-Widget](https://bigeuro.github.io/BusyNess-Widget/), with buttons to copy the installer and open Scriptable. On a computer, it shows a QR code that opens the page on your iPhone. The README has the QR code too.
+- **Changed:** the Apify sign-up and token pages open in Safari instead of Scriptable's built-in browser. Your login now carries over from sign-up and email verification to the token page, so you don't have to log in again or switch to a computer. Each step waits for you to come back to Scriptable.
+
 ## 0.1.4 · 2026-11-28
 
 Uses less battery, data and Apify credit, especially while you're not using your phone.
